@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-20 — No ar
+- App e API instalados em https://mentefoco.sysordemsaude.com.br, com HTTPS, atualização automática e backup diário.
+
 ## 2026-12-20 — Novo endereço
 - O app e a API passam a ficar em mentefoco.sysordemsaude.com.br (antes mef.sysordemsistemas.com.br). Nada estava no ar.
 - A API passa a usar a porta local 8031 no servidor (a 8021 já é da loja virtual).

@@ -1,7 +1,7 @@
 # Status do projeto
 
 **Fase atual:** Fase 0 — Fundação (em andamento). Ver `ROADMAP.md`.
-**Última atualização:** 2026-12-19
+**Última atualização:** 2026-12-20
 
 ## Concluído
 - Avaliação do pacote de documentação.
@@ -16,6 +16,8 @@
 - Docker Compose local (`infra/`), CI do GitHub (`.github/workflows/ci.yml`), migrações iniciais.
 
 ## Verificado
+- **No ar desde 2026-12-20** em https://mentefoco.sysordemsaude.com.br (servidor compartilhado, porta local 8031). Conferido de fora: HTTPS com certificado, HTTP redireciona para HTTPS, `/versao.json` publicado, API com banco saudável, `/me` exige login, documentação da API fechada, cabeçalhos de segurança; teste final no servidor "Tudo certo."; atualização automática ligada (timer a cada 10 minutos); backup diário às 3h agendado e um backup manual feito com sucesso.
+- Versão web aberta no navegador em tamanho de celular: tela inicial, aviso "App atualizado" e tela Ajuda agora funcionando.
 - Implantação (2026-12-20): imagens da API e da versão web compilam; ensaio completo no CI num Linux limpo (banco, migrações, backup na segunda implantação, API, nginx, cabeçalhos de segurança, versao.json, portas fechadas) passou.
 - Atualização automática: 8 cenários ensaiados (sem mudança, CI pendente, reprovado, aprovado, git pull à mão, falha sem nova tentativa, divergência). Quebrada de propósito a checagem do CI: o ensaio acusou 2 falhas; restaurada, passou.
 - App: aviso de versão ("App atualizado" / "Atualizar agora") com 4 testes; total 9 testes no app.
@@ -28,21 +30,20 @@
 
 ## NÃO verificado
 - O Prisma não tem migração de descida: o ciclo conferido é apagar o banco de testes e aplicar tudo de novo (feito a cada execução do CI).
-- App não foi aberto no celular nem no navegador.
+- App não foi aberto num celular de verdade nem nos apps das lojas; cadastro e login no ar não foram testados (não criei conta em produção).
 - Envio de e-mail de recuperação de senha não existe (sem provedor); o pedido é registrado sem envio.
 - Contrato com a Central: `tenant` do chamado usa o próprio usuário (venda direta) — alinhar com a Central.
-- **Servidor ainda não instalado**: falta o dono criar o DNS e rodar os passos de `docs/IMPLANTACAO.md`. Nada está no ar em mentefoco.sysordemsaude.com.br.
+- Integração com a Central no ar: `SUPPORT_CENTRAL_URL` e `SUPPORT_CENTRAL_SECRET` ainda vazios no servidor; chamados ficam na fila até configurar.
+- Cópia do `.env.producao` e dos backups fora do servidor: a fazer pelo dono.
 - Aviso de versão só na versão web; nos apps das lojas, atualização pela loja (fase futura).
 - Na versão web a sessão não sobrevive a recarregar a página (o token de renovação fica só na memória).
-- Nenhum código existe ainda; nada foi compilado, testado ou implantado.
-- O repositório Git ainda não foi criado.
 - O texto do protocolo de risco e os contatos de ajuda **não foram validados** por profissional de saúde.
 - Prazos de retenção e pontos de LGPD **não foram validados** juridicamente.
 - Regras atuais das lojas Apple/Google não foram conferidas nas fontes oficiais (inclusive sobre cobrança de assinatura). Pesquisa de 2026-12-19 em notícias e páginas de ajuda indica que, no Brasil, Apple e Google já permitem pagamento fora da loja para apps que não são jogos, mas as taxas divergem entre fontes e não foram confirmadas nas tabelas oficiais.
 - O contrato `sysordem.product.admin/v1` foi lido só pelo resumo da Central; as rotas exatas precisam ser conferidas no contrato oficial antes de implementar. O contrato de suporte (`CENTRAL_CONTRACT.md` do sysordem-mobile) também não foi lido na íntegra.
 
 ## Próximo passo
-Fase 0: criar o repositório Git e o monorepo, CI, Docker Compose local, autenticação, catálogo de telas `MEF-...` e tela "Ajuda agora".
+Conferir que a atualização automática implanta sozinha o próximo commit; depois seguir a Fase 0/1 do `ROADMAP.md` (provedor de e-mail, sessão na web, integração com a Central).
 
 ## Pendências do dono
 Ver `DECISOES.md`, seção "Pendentes".
