@@ -1,0 +1,69 @@
+import { Platform } from "react-native";
+
+/**
+ * Versão implantada, publicada pelo servidor em /versao.json (infra/deploy/implantar.sh).
+ * O aviso só existe na versão web: lá "Atualizar agora" recarrega a página. Nos apps das lojas a
+ * atualização vem pela loja (fase futura).
+ */
+export interface Versao {
+  versao: string;
+  commit: string;
+  data: string;
+  mudancas: string[];
+}
+
+const VISTA_KEY = "mef.versaoVista";
+
+export const avisoDeVersaoLigado = (): boolean => Platform.OS === "web" && typeof window !== "undefined";
+
+export function parseVersao(valor: unknown): Versao | null {
+  if (!valor || typeof valor !== "object") return null;
+  const v = valor as Record<string, unknown>;
+  if (typeof v.versao !== "string" || typeof v.commit !== "string" || !v.commit) return null;
+  const mudancas = Array.isArray(v.mudancas) ? v.mudancas.filter((m): m is string => typeof m === "string") : [];
+  return { versao: v.versao, commit: v.commit, data: typeof v.data === "string" ? v.data : "", mudancas };
+}
+
+export async function buscarVersao(): Promise<Versao | null> {
+  try {
+    const r = await fetch("/versao.json", { cache: "no-store" });
+    if (!r.ok) return null;
+    return parseVersao(await r.json());
+  } catch {
+    return null; // sem rede ou em desenvolvimento: sem aviso
+  }
+}
+
+// A versão que estava no ar quando este código foi carregado: vale até a página ser recarregada.
+let carregada: Promise<Versao | null> | null = null;
+export function versaoCarregada(): Promise<Versao | null> {
+  carregada ??= buscarVersao();
+  return carregada;
+}
+
+export function lerVista(): string | null {
+  try {
+    return globalThis.localStorage?.getItem(VISTA_KEY) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function marcarVista(commit: string): void {
+  try {
+    globalThis.localStorage?.setItem(VISTA_KEY, commit);
+  } catch {
+    // sem armazenamento: o aviso volta na próxima abertura, sem outro efeito
+  }
+}
+
+/** "nova": há versão mais recente no servidor que a carregada; "atualizado": carregada e ainda não vista. */
+export function situacaoVersao(
+  carregadaAgora: Versao | null,
+  noServidor: Versao | null,
+  vista: string | null,
+): "nova" | "atualizado" | null {
+  if (carregadaAgora && noServidor && noServidor.commit !== carregadaAgora.commit) return "nova";
+  if (carregadaAgora && vista !== carregadaAgora.commit) return "atualizado";
+  return null;
+}

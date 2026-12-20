@@ -1,0 +1,40 @@
+# Produção do Mente em Foco. Use sempre pelo compose.sh, que passa o arquivo de segredos.
+# Servidor compartilhado SysOrdem: nomes próprios (projeto "mente-em-foco"), banco sem porta publicada,
+# API só em 127.0.0.1 (a entrada é o nginx do servidor) e limite de memória.
+name: mente-em-foco
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      POSTGRES_USER: mef
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+      POSTGRES_DB: mente_em_foco
+    volumes: [pgdata:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mef -d mente_em_foco"]
+      interval: 5s
+      retries: 20
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/docker/api.Dockerfile
+    image: mente-em-foco-api
+    restart: unless-stopped
+    mem_limit: 512m
+    env_file: .env.producao
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DATABASE_URL: postgresql://mef:${POSTGRES_PASSWORD}@db:5432/mente_em_foco
+      APP_VERSION: ${APP_VERSION:-desconhecida}
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["127.0.0.1:${API_PORT:-8021}:3000"]
+networks:
+  default:
+    name: mente-em-foco
+volumes:
+  pgdata:
+    name: mente-em-foco-pgdata

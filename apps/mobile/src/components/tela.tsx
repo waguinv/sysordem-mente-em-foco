@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "re
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { cores, espaco, LARGURA_MAXIMA } from "../theme";
+import { AvisoVersao } from "./aviso-versao";
 import { SeloTela } from "./selo";
 import { Botao } from "./ui";
 
@@ -17,6 +18,7 @@ export function Tela({ children, voltar = true, ajuda = true }: { children: Reac
       <KeyboardAvoidingView style={estilos.raiz} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={estilos.rolagem} keyboardShouldPersistTaps="handled">
           <View style={estilos.conteudo}>
+            <AvisoVersao />
             {voltar ? (
               <View style={estilos.topo}>
                 <Botao

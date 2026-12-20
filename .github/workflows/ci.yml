@@ -30,3 +30,27 @@ jobs:
       - run: pnpm test
       - name: Testes de integração da API (PostgreSQL)
         run: pnpm --filter @mef/api test:e2e
+
+  ensaio-implantacao:
+    # Ensaio da implantação num Linux limpo: imagens, banco, migrações, nginx, versao.json e atualização automática.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Cenários da atualização automática
+        run: bash infra/deploy/testes/ensaio_atualizacao.sh
+      - name: Segredos de ensaio (gerados aqui, descartados no fim)
+        run: |
+          cd infra/deploy
+          sed -e "s/^JWT_ACCESS_SECRET=.*/JWT_ACCESS_SECRET=$(openssl rand -hex 32)/" \
+              -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env.example > .env.producao
+          chmod 600 .env.producao
+      - name: Primeira implantação
+        run: sudo FRONTEND_DIR=/var/www/mef infra/deploy/implantar.sh
+      - name: Segunda implantação (com backup antes de migrar)
+        run: sudo FRONTEND_DIR=/var/www/mef infra/deploy/implantar.sh | tee saida.txt && grep -q "Backup:" saida.txt
+      - name: Site no nginx
+        run: |
+          sudo apt-get install -y -qq nginx > /dev/null
+          sudo infra/deploy/instalar_nginx.sh
+          bash infra/deploy/teste_fumaca.sh
