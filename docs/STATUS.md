@@ -16,14 +16,15 @@
 - Docker Compose local (`infra/`), CI do GitHub (`.github/workflows/ci.yml`), migrações iniciais.
 
 ## Verificado
+- CI do GitHub aprovado (commit f1286d9): tipos, lint, testes unitários e **15 testes de integração da API com PostgreSQL 18 real**, incluindo as migrações aplicadas do zero.
 - Pacote compartilhado: tipos ok, 14 testes passando, build ok.
 - API: tipos ok, lint ok, 12 testes unitários passando, build ok, API compilada sobe e mapeia as rotas.
 - App: tipos ok, lint ok, 5 testes passando (catálogo de telas × rotas; Ajuda agora sem internet).
 - Os documentos foram revisados entre si para não se contradizerem (README, prompt mestre, arquitetura, roadmap, PRD, mapa de telas, dados, API, IA, n8n).
 
 ## NÃO verificado
-- **Testes de integração da API (banco real) NÃO rodaram**: o Docker Desktop não liga neste computador (WSL sem distribuição). Também não foi conferido subir/descer as migrações.
-- CI do GitHub ainda não rodou (nada foi enviado ao GitHub).
+- Docker local não liga neste computador (WSL sem distribuição); por isso o banco é testado só no CI.
+- O Prisma não tem migração de descida: o ciclo conferido é apagar o banco de testes e aplicar tudo de novo (feito a cada execução do CI).
 - App não foi aberto no celular nem no navegador.
 - Envio de e-mail de recuperação de senha não existe (sem provedor); o pedido é registrado sem envio.
 - Contrato com a Central: `tenant` do chamado usa o próprio usuário (venda direta) — alinhar com a Central.
