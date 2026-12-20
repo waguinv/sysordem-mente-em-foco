@@ -1,0 +1,12 @@
+{
+  "name": "mente-em-foco",
+  "private": true,
+  "description": "Mente em Foco (MEF) — monorepo: app Expo, API NestJS e pacote compartilhado",
+  "packageManager": "pnpm@12.18.0",
+  "scripts": {
+    "build:shared": "pnpm --filter @mef/shared build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test"
+  }
+}

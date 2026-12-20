@@ -1,0 +1,42 @@
+# Status do projeto
+
+**Fase atual:** Fase 0 — Fundação (em andamento). Ver `ROADMAP.md`.
+**Última atualização:** 2026-12-19
+
+## Concluído
+- Avaliação do pacote de documentação.
+- Correção dos documentos com as sugestões de prioridade alta (protocolo de risco, idade mínima, LGPD, lojas, MVP dividido, contradições, modelo de dados e API completados).
+
+- Integração com a Central SysOrdem planejada (`INTEGRACAO_CENTRAL.md`) para venda direta ao usuário: suporte, assinaturas (loja e, depois, canal direto), cortesia, bloqueio e perfis, com a regra de que a Central nunca recebe dados de bem-estar.
+
+## Fase 0 — feito em 2026-12-20
+- Monorepo pnpm: `apps/api` (NestJS 12 + Prisma 7), `apps/mobile` (Expo SDK 58 + Expo Router), `packages/shared`.
+- API: cadastro (18+, termos v1), login, refresh com rotação e detecção de reuso, logout, recuperação de senha, `/me`, `/health`, suporte com a Central (envio assinado, fila de reenvio, eventos de resposta).
+- App: telas BOA-01, AUT-01/02/03, AJU-01 (offline), HOJ-01, SUP-01/02, ERR-01, selo de suporte em todas.
+- Docker Compose local (`infra/`), CI do GitHub (`.github/workflows/ci.yml`), migrações iniciais.
+
+## Verificado
+- Pacote compartilhado: tipos ok, 14 testes passando, build ok.
+- API: tipos ok, lint ok, 12 testes unitários passando, build ok, API compilada sobe e mapeia as rotas.
+- App: tipos ok, lint ok, 5 testes passando (catálogo de telas × rotas; Ajuda agora sem internet).
+- Os documentos foram revisados entre si para não se contradizerem (README, prompt mestre, arquitetura, roadmap, PRD, mapa de telas, dados, API, IA, n8n).
+
+## NÃO verificado
+- **Testes de integração da API (banco real) NÃO rodaram**: o Docker Desktop não liga neste computador (WSL sem distribuição). Também não foi conferido subir/descer as migrações.
+- CI do GitHub ainda não rodou (nada foi enviado ao GitHub).
+- App não foi aberto no celular nem no navegador.
+- Envio de e-mail de recuperação de senha não existe (sem provedor); o pedido é registrado sem envio.
+- Contrato com a Central: `tenant` do chamado usa o próprio usuário (venda direta) — alinhar com a Central.
+- Atualização automática e aviso de versão (padrão SysOrdem) ainda não implementados.
+- Nenhum código existe ainda; nada foi compilado, testado ou implantado.
+- O repositório Git ainda não foi criado.
+- O texto do protocolo de risco e os contatos de ajuda **não foram validados** por profissional de saúde.
+- Prazos de retenção e pontos de LGPD **não foram validados** juridicamente.
+- Regras atuais das lojas Apple/Google não foram conferidas nas fontes oficiais (inclusive sobre cobrança de assinatura). Pesquisa de 2026-12-19 em notícias e páginas de ajuda indica que, no Brasil, Apple e Google já permitem pagamento fora da loja para apps que não são jogos, mas as taxas divergem entre fontes e não foram confirmadas nas tabelas oficiais.
+- O contrato `sysordem.product.admin/v1` foi lido só pelo resumo da Central; as rotas exatas precisam ser conferidas no contrato oficial antes de implementar. O contrato de suporte (`CENTRAL_CONTRACT.md` do sysordem-mobile) também não foi lido na íntegra.
+
+## Próximo passo
+Fase 0: criar o repositório Git e o monorepo, CI, Docker Compose local, autenticação, catálogo de telas `MEF-...` e tela "Ajuda agora".
+
+## Pendências do dono
+Ver `DECISOES.md`, seção "Pendentes".

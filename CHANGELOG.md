@@ -1,0 +1,29 @@
+# Changelog
+
+## 2026-12-20 — Fase 0 (fundação, parcial)
+- Monorepo com API, app e pacote compartilhado; login, suporte com a Central, telas iniciais e Ajuda agora.
+- Testes de integração escritos, mas ainda não rodados (Docker indisponível).
+
+## 2026-12-19 — Venda direta ao usuário
+- Modelo comercial definido: venda direta ao usuário, vendedora única SysOrdem Sistemas.
+- Removidas empresas clientes e licenças; entram planos, assinatura individual, avisos das lojas, cortesia e bloqueio pela Central.
+- Cobrança no lançamento pela loja (Apple/Google); canal direto pelo Asaas previsto para depois.
+- Grátis para sempre: "Ajuda agora", exportar, excluir e ver o histórico.
+- Planos definidos: gratuito (registro e organização) e Premium (IA, relatório, painel completo, lembretes de retomada). 
+- Preços de lançamento: Premium R$ 14,90/mês ou R$ 119,90/ano, 7 dias grátis; limite diário de uso da IA.
+
+## 2026-12-19 — Integração com a Central SysOrdem
+- Criado `docs/INTEGRACAO_CENTRAL.md`: suporte (chamados e respostas), empresas, planos, licenças, situação da assinatura, cobrança pela Central e perfis de acesso.
+- Regra: a Central gerencia a conta, nunca o conteúdo de bem-estar; responsável da empresa não vê dados de colaboradores.
+- Banco, API, arquitetura, telas, roadmap e variáveis de ambiente atualizados.
+
+## 2026-12-19 — Revisão da documentação
+- Criado o protocolo de risco (rascunho a validar por profissional), com tela "Ajuda agora" offline.
+- Definido público de maiores de 18 anos.
+- Privacidade: dados de saúde como sensíveis, transferência internacional, encarregado, tabela de retenção e exigências das lojas.
+- MVP dividido em MVP 1 (sem IA/n8n) e MVP 2; chat livre com IA retirado.
+- Lembrete diário de check-in passa a ser agendado no celular.
+- Modelo de dados e API completados (sessões, termos versionados, aparelhos, sincronização offline, exclusão de conta, exportação).
+- Contradições corrigidas (pasta `database/`, Expo Router, Redis, chat).
+- Registradas as decisões do dono: sigla MEF, API em mef.sysordemsistemas.com.br, servidor compartilhado, marca própria.
+- Criados `docs/STATUS.md`, `docs/DECISOES.md` e este changelog.

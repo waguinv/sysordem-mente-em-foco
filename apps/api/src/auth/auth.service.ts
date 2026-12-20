@@ -1,0 +1,176 @@
+import { randomUUID } from "node:crypto";
+
+import type {
+  CadastroEntrada,
+  EsqueciSenhaEntrada,
+  LoginEntrada,
+  RedefinirSenhaEntrada,
+  TokensResposta,
+} from "@mef/shared";
+import { HttpStatus, Inject, Injectable } from "@nestjs/common";
+import { JwtService } from "@nestjs/jwt";
+
+import { AuditService } from "../audit/audit.service.js";
+import { erroApi } from "../common/error.filter.js";
+import { ENV, type Env } from "../config/env.js";
+import { Prisma } from "../generated/prisma/client.js";
+import { PrismaService } from "../prisma/prisma.service.js";
+import { EmailSender } from "./email.sender.js";
+import { conferirSenha, gerarHashSenha, HASH_FALSO } from "./password.js";
+import { hashToken, novoTokenOpaco } from "./token.js";
+
+export interface AccessPayload {
+  sub: string;
+  typ: "access";
+}
+
+const REDEFINICAO_VALIDADE_MIN = 30;
+
+@Injectable()
+export class AuthService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly jwt: JwtService,
+    private readonly audit: AuditService,
+    private readonly email: EmailSender,
+    @Inject(ENV) private readonly env: Env,
+  ) {}
+
+  async cadastrar(dados: CadastroEntrada): Promise<TokensResposta> {
+    const [termos, privacidade] = await Promise.all([
+      this.prisma.legalDocument.findUnique({ where: { kind_version: { kind: "terms", version: dados.termsVersion } } }),
+      this.prisma.legalDocument.findUnique({ where: { kind_version: { kind: "privacy", version: dados.privacyVersion } } }),
+    ]);
+    if (!termos || !privacidade) {
+      throw erroApi(HttpStatus.UNPROCESSABLE_ENTITY, "legal_version_outdated", "Os termos foram atualizados. Abra o app de novo e confira a versão atual.");
+    }
+
+    const passwordHash = await gerarHashSenha(dados.password);
+    const agora = new Date();
+    try {
+      const user = await this.prisma.user.create({
+        data: {
+          email: dados.email,
+          passwordHash,
+          displayName: dados.displayName,
+          timezone: dados.timezone,
+          ageConfirmedAt: agora,
+          consents: {
+            create: [
+              { purpose: "terms", legalDocumentId: termos.id, grantedAt: agora },
+              { purpose: "privacy", legalDocumentId: privacidade.id, grantedAt: agora },
+            ],
+          },
+        },
+      });
+      await this.audit.registrar("user_registered", { userId: user.id });
+      return this.emitirTokens(user.id, randomUUID());
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+        throw erroApi(
+          HttpStatus.CONFLICT,
+          "email_unavailable",
+          "Não foi possível criar a conta com este e-mail. Se você já tem conta, entre ou recupere a senha.",
+        );
+      }
+      throw e;
+    }
+  }
+
+  async entrar(dados: LoginEntrada): Promise<TokensResposta> {
+    const user = await this.prisma.user.findUnique({ where: { email: dados.email } });
+    const ativo = user && !user.deletionRequestedAt ? user : null;
+    // compara mesmo sem conta, para o tempo de resposta não revelar se o e-mail existe
+    const ok = await conferirSenha(dados.password, ativo?.passwordHash ?? HASH_FALSO);
+    if (!ativo || !ok) {
+      await this.audit.registrar("login_failed", { userId: ativo?.id ?? null });
+      throw erroApi(HttpStatus.UNAUTHORIZED, "invalid_credentials", "E-mail ou senha incorretos.");
+    }
+    await this.audit.registrar("login_succeeded", { userId: ativo.id });
+    return this.emitirTokens(ativo.id, randomUUID());
+  }
+
+  /** Troca o refresh token por um novo (rotação). Reuso de token já trocado revoga a família inteira. */
+  async renovar(refreshToken: string): Promise<TokensResposta> {
+    const sessao = await this.prisma.session.findUnique({ where: { refreshTokenHash: hashToken(refreshToken) } });
+    const expirada = erroApi(HttpStatus.UNAUTHORIZED, "session_expired", "Sua sessão expirou. Entre de novo.");
+    if (!sessao) throw expirada;
+
+    if (sessao.revokedAt) {
+      await this.prisma.session.updateMany({ where: { familyId: sessao.familyId, revokedAt: null }, data: { revokedAt: new Date() } });
+      await this.audit.registrar("refresh_reuse_detected", { userId: sessao.userId });
+      throw expirada;
+    }
+    if (sessao.expiresAt <= new Date()) throw expirada;
+
+    const tokens = await this.emitirTokens(sessao.userId, sessao.familyId);
+    const nova = await this.prisma.session.findUniqueOrThrow({ where: { refreshTokenHash: hashToken(tokens.refreshToken) } });
+    // só uma renovação concorrente vence; a outra vira reuso
+    const trocada = await this.prisma.session.updateMany({
+      where: { id: sessao.id, revokedAt: null },
+      data: { revokedAt: new Date(), replacedById: nova.id },
+    });
+    if (trocada.count === 0) {
+      await this.prisma.session.updateMany({ where: { familyId: sessao.familyId, revokedAt: null }, data: { revokedAt: new Date() } });
+      await this.audit.registrar("refresh_reuse_detected", { userId: sessao.userId });
+      throw expirada;
+    }
+    await this.audit.registrar("session_refreshed", { userId: sessao.userId });
+    return tokens;
+  }
+
+  async sair(refreshToken: string): Promise<void> {
+    const sessao = await this.prisma.session.findUnique({ where: { refreshTokenHash: hashToken(refreshToken) } });
+    if (!sessao) return;
+    await this.prisma.session.updateMany({ where: { familyId: sessao.familyId, revokedAt: null }, data: { revokedAt: new Date() } });
+    await this.audit.registrar("logout", { userId: sessao.userId });
+  }
+
+  /** Sempre responde igual, exista ou não a conta. */
+  async esqueciSenha(dados: EsqueciSenhaEntrada): Promise<void> {
+    const user = await this.prisma.user.findUnique({ where: { email: dados.email } });
+    if (!user || user.deletionRequestedAt) return;
+    const token = novoTokenOpaco();
+    await this.prisma.passwordResetToken.create({
+      data: { userId: user.id, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + REDEFINICAO_VALIDADE_MIN * 60_000) },
+    });
+    await this.audit.registrar("password_reset_requested", { userId: user.id });
+    await this.email.enviarRedefinicaoSenha(user.email, `mef://redefinir-senha?token=${token}`);
+  }
+
+  async redefinirSenha(dados: RedefinirSenhaEntrada): Promise<void> {
+    const registro = await this.prisma.passwordResetToken.findUnique({ where: { tokenHash: hashToken(dados.token) } });
+    if (!registro || registro.usedAt || registro.expiresAt <= new Date()) {
+      throw erroApi(HttpStatus.UNPROCESSABLE_ENTITY, "reset_token_invalid", "Este link expirou ou já foi usado. Peça um novo.");
+    }
+    const passwordHash = await gerarHashSenha(dados.password);
+    await this.prisma.$transaction([
+      this.prisma.passwordResetToken.update({ where: { id: registro.id }, data: { usedAt: new Date() } }),
+      this.prisma.user.update({ where: { id: registro.userId }, data: { passwordHash } }),
+      // nova senha encerra todas as sessões abertas
+      this.prisma.session.updateMany({ where: { userId: registro.userId, revokedAt: null }, data: { revokedAt: new Date() } }),
+    ]);
+    await this.audit.registrar("password_reset_completed", { userId: registro.userId });
+  }
+
+  async validarAccess(token: string): Promise<AccessPayload> {
+    const payload = await this.jwt.verifyAsync<AccessPayload>(token, { algorithms: ["HS256"] });
+    if (payload.typ !== "access" || typeof payload.sub !== "string") throw new Error("token inválido");
+    return payload;
+  }
+
+  private async emitirTokens(userId: string, familyId: string): Promise<TokensResposta> {
+    const refreshToken = novoTokenOpaco();
+    await this.prisma.session.create({
+      data: {
+        userId,
+        familyId,
+        refreshTokenHash: hashToken(refreshToken),
+        expiresAt: new Date(Date.now() + this.env.REFRESH_TOKEN_TTL_DAYS * 86_400_000),
+      },
+    });
+    const payload: AccessPayload = { sub: userId, typ: "access" };
+    const accessToken = await this.jwt.signAsync(payload, { algorithm: "HS256", expiresIn: this.env.ACCESS_TOKEN_TTL_SECONDS });
+    return { accessToken, refreshToken, expiresIn: this.env.ACCESS_TOKEN_TTL_SECONDS };
+  }
+}

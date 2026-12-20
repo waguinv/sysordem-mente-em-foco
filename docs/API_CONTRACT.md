@@ -1,0 +1,109 @@
+# Contrato inicial da API REST
+
+Base de produção: `https://mef.sysordemsistemas.com.br/api/v1`. Prefixo `/api/v1`.
+A documentação completa (OpenAPI/Swagger) será gerada a partir do código na Fase 0.
+
+## Autenticação
+- `POST /auth/register` (exige `age_confirmed: true` e aceite de termos/privacidade)
+- `POST /auth/verify-email`
+- `POST /auth/login`
+- `POST /auth/refresh`
+- `POST /auth/logout`
+- `POST /auth/password/forgot` (resposta sempre igual, exista ou não o e-mail)
+- `POST /auth/password/reset` (token + nova senha; revoga todas as sessões)
+
+## Consentimentos e perfil
+- `GET /me`
+- `PATCH /me`
+- `GET /me/consents`
+- `PUT /me/consents`
+- `GET /legal-documents/current` (versões atuais de termos e privacidade; público)
+- `DELETE /me` (exclusão com confirmação reforçada: senha atual)
+
+## Check-ins
+- `POST /checkins` (aceita id gerado no celular)
+- `GET /checkins?from=YYYY-MM-DD&to=YYYY-MM-DD&cursor=`
+- `GET /checkins/:id`
+- `PATCH /checkins/:id`
+- `DELETE /checkins/:id`
+- A resposta de criação/edição pode incluir `support_prompt: true` (ver `PROTOCOLO_DE_RISCO.md`).
+
+## Projetos e tarefas
+- `GET|POST /projects`
+- `GET|PATCH|DELETE /projects/:id`
+- `GET|POST /projects/:id/tasks`
+- `PATCH|DELETE /tasks/:id`
+- `POST /tasks/:id/complete`
+- `GET|POST /tasks/:id/obstacles`
+- `PATCH /obstacles/:id` (marcar resolvido, próximo passo)
+
+## Sincronização offline
+- `POST /sync` — recebe a fila de alterações feitas offline (`[{entity, id, op, data, client_updated_at}]`), aplica cada uma de forma idempotente e devolve o resultado por item (`applied`, `conflict_server_newer`, `rejected`).
+
+## Painel
+- `GET /dashboard?period=7d|30d|90d` — médias e contagens descritivas, sem rótulos clínicos.
+
+## Lembretes e aparelhos
+- `GET|PUT /preferences/reminders`
+- `POST /devices` (registrar token de push — MVP 2)
+- `DELETE /devices/:id`
+
+## IA e relatórios (MVP 2)
+- `POST /ai/next-action`
+- `POST /ai/weekly-review`
+- `GET /insights`
+- `DELETE /insights` (apagar todo o histórico de insights)
+- `PUT /me/ai` (`{enabled: boolean}`)
+- `POST /reports/export`
+- `GET /reports/:id`
+
+## Privacidade
+- `POST /me/export` — pede cópia de todos os dados do usuário (arquivo disponível por 7 dias).
+
+## Suporte e versão
+- `GET /versao.json` (na raiz do domínio, fora do `/api/v1`): `versao`, `commit`, `data`, `mudancas`.
+- `GET /health` — saúde técnica, sem dados.
+
+## Suporte (Central SysOrdem — ver `INTEGRACAO_CENTRAL.md`)
+- `POST /support/tickets` (app → MEF; o MEF assina e envia à Central `sysordem.support.ticket/v1`)
+- `GET /support/tickets` (chamados do próprio usuário)
+- `POST /support/central/events` (Central → MEF, `sysordem.support.event/v1`, HMAC)
+
+## Assinatura (usuário)
+- `GET /plans` (planos e o que cada um libera)
+- `GET /me/subscription` (plano, canal, situação, vencimento)
+- `POST /me/subscription/store-purchase` (app envia o comprovante da compra na loja; o servidor confere com a loja antes de liberar)
+- `POST /me/subscription/restore` ("Restaurar compras")
+
+## Avisos das lojas (servidor da loja → MEF)
+- `POST /billing/apple/notifications` (avisos oficiais da App Store, assinatura conferida)
+- `POST /billing/google/notifications` (avisos em tempo real do Google Play, origem conferida)
+Idempotentes pelo id do aviso.
+
+## Administração pela Central (`sysordem.product.admin/v1`, extensão B2C)
+Prefixo separado `/api/central/v1`, **somente endereço interno** (127.0.0.1), com `CENTRAL_ADMIN_SECRET`. Pela internet, 404.
+- `GET /summary` (ativos, teste, atraso, cancelados no mês, receita por canal, reembolsos — só números)
+- `GET /subscribers?email=<exato>` ou `?ticket=<CTR-...>` (sem listagem livre; cada busca é auditada)
+- `GET /subscribers/:id` (nome, e-mail, plano, canal, situação, vencimento — nada de bem-estar)
+- `POST /subscribers/:id/courtesy` / `DELETE /subscribers/:id/courtesy`
+- `POST /subscribers/:id/payment-confirmed` (canal direto)
+- `POST /subscribers/:id/block|reactivate`
+- `GET|POST|PUT /plans`
+- `GET /audit`
+Eventos de assinatura do MEF para a Central: assinados com HMAC, com fila e reenvio.
+Rotas exatas a alinhar com o contrato oficial da Central antes de implementar.
+
+## Automação
+- `POST /internal/automation/events` (somente serviço para serviço, com HMAC; nunca exposto ao app)
+
+## Página pública
+- `https://mef.sysordemsistemas.com.br/excluir-conta` — instrução e formulário de pedido de exclusão (exigência do Google Play).
+
+## Regras gerais
+- JWT de acesso curto + refresh token com rotação e detecção de reuso.
+- Rate limit por IP e usuário; mais rígido em login, cadastro e recuperação de senha.
+- DTOs validados no servidor (schemas em `packages/shared`).
+- `user_id` sempre derivado do token, nunca aceito do app.
+- Paginação por cursor em histórico.
+- Erros padronizados (`code`, `message` em pt-BR, `error_id` curto) sem vazar detalhes internos.
+- Idempotency-Key em operações de criação sensíveis a repetição.

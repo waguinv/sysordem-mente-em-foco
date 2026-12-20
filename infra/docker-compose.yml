@@ -1,0 +1,26 @@
+# Serviços locais de desenvolvimento do Mente em Foco.
+# Nomes próprios do projeto (padrão SysOrdem, servidor compartilhado): contêiner, volume e rede "mef-*".
+# Uso: docker compose -f infra/docker-compose.yml up -d
+name: mef
+services:
+  postgres:
+    image: postgres:18
+    container_name: mef-postgres-dev
+    environment:
+      POSTGRES_USER: mef
+      POSTGRES_PASSWORD: mef_local_dev_only
+      POSTGRES_DB: mente_em_foco
+    ports:
+      - "127.0.0.1:5442:5432"
+    volumes:
+      - mef-postgres-dev:/var/lib/postgresql
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mef -d mente_em_foco"]
+      interval: 5s
+      retries: 20
+    networks: [mef-dev]
+volumes:
+  mef-postgres-dev:
+networks:
+  mef-dev:

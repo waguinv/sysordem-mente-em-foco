@@ -1,0 +1,151 @@
+// Mente em Foco — schema do banco (Fase 0: conta, sessões, consentimentos, suporte e auditoria).
+// Nomes e valores em inglês; a interface traduz para pt-BR. Ver docs/DATA_MODEL.md.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                  String    @id @default(uuid()) @db.Uuid
+  email               String    @unique
+  emailVerifiedAt     DateTime? @map("email_verified_at")
+  passwordHash        String    @map("password_hash")
+  displayName         String    @map("display_name")
+  timezone            String    @default("America/Sao_Paulo")
+  ageConfirmedAt      DateTime  @map("age_confirmed_at")
+  aiEnabled           Boolean   @default(false) @map("ai_enabled")
+  deletionRequestedAt DateTime? @map("deletion_requested_at")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  sessions       Session[]
+  resetTokens    PasswordResetToken[]
+  consents       Consent[]
+  supportTickets SupportTicket[]
+
+  @@map("users")
+}
+
+model Session {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  refreshTokenHash String    @unique @map("refresh_token_hash")
+  familyId         String    @map("family_id") @db.Uuid
+  replacedById     String?   @map("replaced_by_id") @db.Uuid
+  expiresAt        DateTime  @map("expires_at")
+  revokedAt        DateTime? @map("revoked_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("sessions")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+enum LegalDocumentKind {
+  terms
+  privacy
+  wellbeing_records
+  ai_processing
+  reminders
+  report_sharing
+}
+
+model LegalDocument {
+  id          String            @id @default(uuid()) @db.Uuid
+  kind        LegalDocumentKind
+  version     String
+  publishedAt DateTime          @default(now()) @map("published_at")
+  contentUrl  String            @map("content_url")
+
+  consents Consent[]
+
+  @@unique([kind, version])
+  @@map("legal_documents")
+}
+
+model Consent {
+  id              String            @id @default(uuid()) @db.Uuid
+  userId          String            @map("user_id") @db.Uuid
+  purpose         LegalDocumentKind
+  legalDocumentId String            @map("legal_document_id") @db.Uuid
+  grantedAt       DateTime          @default(now()) @map("granted_at")
+  revokedAt       DateTime?         @map("revoked_at")
+
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  legalDocument LegalDocument @relation(fields: [legalDocumentId], references: [id])
+
+  @@index([userId, purpose])
+  @@map("consents")
+}
+
+enum SupportTicketStatus {
+  PENDING
+  SENT
+  FAILED
+  NEW
+  IN_REVIEW
+  RESOLVED
+}
+
+// Cópia local do chamado enviado à Central SysOrdem. Apagado junto com a conta.
+model SupportTicket {
+  id                 String              @id @default(uuid()) @db.Uuid
+  userId             String              @map("user_id") @db.Uuid
+  protocol           String              @unique
+  centralRef         String?             @map("central_ref")
+  status             SupportTicketStatus @default(PENDING)
+  screenCode         String?             @map("screen_code")
+  errorCode          String?             @map("error_code")
+  clientVersion      String?             @map("client_version")
+  didWhat            String              @default("") @map("did_what")
+  expected           String              @default("")
+  happened           String
+  lastReply          String?             @map("last_reply")
+  lastEventAt        DateTime?           @map("last_event_at")
+  sendAttempts       Int                 @default(0) @map("send_attempts")
+  nextAttemptAt      DateTime?           @map("next_attempt_at")
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status, nextAttemptAt])
+  @@map("support_tickets")
+}
+
+// Eventos de auditoria: nunca texto do usuário, senha ou token.
+model AuditEvent {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String?  @map("user_id") @db.Uuid
+  action       String
+  resourceType String?  @map("resource_type")
+  resourceId   String?  @map("resource_id")
+  metadata     Json?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("audit_events")
+}

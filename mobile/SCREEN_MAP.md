@@ -1,0 +1,35 @@
+# Mapa de telas mobile
+
+Cada tela tem um **código fixo** no padrão `MEF-MOD-NN` (padrão SysOrdem). Códigos nunca mudam nem são reaproveitados. O catálogo oficial ficará em `packages/shared` com teste que acusa rota sem código e código repetido; esta tabela é a proposta inicial.
+
+| Código | Tela | Entrega |
+|---|---|---|
+| MEF-BOA-01 | Boas-vindas e limites do app (o que é e o que não é) | MVP 1 |
+| MEF-AUT-01 | Login | MVP 1 |
+| MEF-AUT-02 | Cadastro (com confirmação de 18+) | MVP 1 |
+| MEF-AUT-03 | Recuperar senha | MVP 1 |
+| MEF-CON-01 | Consentimentos e preferências iniciais | MVP 1 |
+| MEF-HOJ-01 | Hoje: check-in do dia, próxima ação e projeto principal | MVP 1 |
+| MEF-CHK-01 | Check-in: foco, disposição, emoção, sono, execução, nota opcional | MVP 1 |
+| MEF-HIS-01 | Histórico: calendário e lista | MVP 1 |
+| MEF-HIS-02 | Detalhe/edição de um check-in | MVP 1 |
+| MEF-PRO-01 | Projetos: lista | MVP 1 |
+| MEF-PRO-02 | Projeto: detalhe, tarefas e obstáculos | MVP 1 |
+| MEF-RET-01 | Retomada: protocolo guiado em passos | MVP 1 |
+| MEF-PAI-01 | Painel: tendências descritivas | MVP 1 |
+| MEF-AJU-01 | **Ajuda agora** (offline, também antes do login) | MVP 1 |
+| MEF-CFG-01 | Configurações: lembretes, privacidade, dados | MVP 1 |
+| MEF-CFG-02 | Excluir conta (confirmação reforçada) | MVP 1 |
+| MEF-SUP-01 | Preciso de ajuda (chamado de suporte técnico para a Central) | MVP 1 |
+| MEF-SUP-02 | Meus chamados e respostas | MVP 1 |
+| MEF-ASS-01 | Planos e assinatura (assinar, restaurar compras, situação, como cancelar) | MVP 1 |
+| MEF-ERR-01 | Erro inesperado (código da tela + código do erro) | MVP 1 |
+| MEF-IAS-01 | Sugestão da IA: próxima ação (sempre identificada como IA, sem chat) | MVP 2 |
+| MEF-IAS-02 | Revisão semanal | MVP 2 |
+| MEF-REL-01 | Relatórios: pré-visualização e exportação voluntária | MVP 2 |
+
+Não existe tela de conversa livre com a IA (decisão em `DECISOES.md`).
+
+Navegação inferior sugerida: Hoje | Projetos | Histórico | Painel | Perfil.
+
+Identidade visual: **marca própria** do Mente em Foco (não usa as cores SysOrdem), com tom acolhedor, bom contraste (acessibilidade) e botões grandes.

@@ -1,0 +1,11 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Scripts de instalação permitidos (o resto fica bloqueado).
+# @scarf/scarf é telemetria de pacote: bloqueado de propósito.
+allowBuilds:
+  prisma: true
+  "@prisma/engines": true
+  "@scarf/scarf": false
+  "@parcel/watcher": false
