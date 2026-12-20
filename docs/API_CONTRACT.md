@@ -1,6 +1,6 @@
 # Contrato inicial da API REST
 
-Base de produção: `https://mef.sysordemsistemas.com.br/api/v1`. Prefixo `/api/v1`.
+Base de produção: `https://mentefoco.sysordemsaude.com.br/api/v1`. Prefixo `/api/v1`.
 A documentação completa (OpenAPI/Swagger) será gerada a partir do código na Fase 0.
 
 ## Autenticação
@@ -97,7 +97,7 @@ Rotas exatas a alinhar com o contrato oficial da Central antes de implementar.
 - `POST /internal/automation/events` (somente serviço para serviço, com HMAC; nunca exposto ao app)
 
 ## Página pública
-- `https://mef.sysordemsistemas.com.br/excluir-conta` — instrução e formulário de pedido de exclusão (exigência do Google Play).
+- `https://mentefoco.sysordemsaude.com.br/excluir-conta` — instrução e formulário de pedido de exclusão (exigência do Google Play).
 
 ## Regras gerais
 - JWT de acesso curto + refresh token com rotação e detecção de reuso.

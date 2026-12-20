@@ -2,7 +2,7 @@
 # Confere o sistema implantado passando pelo nginx em HTTP local (ensaio do CI ou antes do certbot).
 # Não cria conta nem lê dados de ninguém. Uso: bash teste_fumaca.sh
 set -uo pipefail
-HOST="${SMOKE_HOST:-mef.sysordemsistemas.com.br}"
+HOST="${SMOKE_HOST:-mentefoco.sysordemsaude.com.br}"
 BASE="http://127.0.0.1"
 falhas=0
 ok() { echo "OK    $1"; }

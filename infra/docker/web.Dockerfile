@@ -1,4 +1,4 @@
-# Versão web do app (Expo), servida pelo nginx em mef.sysordemsistemas.com.br.
+# Versão web do app (Expo), servida pelo nginx em mentefoco.sysordemsaude.com.br.
 # Uso: docker build -f infra/docker/web.Dockerfile --target dist --output type=local,dest=<pasta> .
 FROM node:26-slim AS build
 RUN npm install -g pnpm@12.18.0

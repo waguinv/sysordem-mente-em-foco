@@ -58,7 +58,7 @@ O MVP é entregue em duas partes (ver `docs/ROADMAP.md`).
 
 ## Dados do projeto (decididos pelo dono)
 - Sigla das telas: `MEF` (padrão SysOrdem `MEF-MOD-NN`).
-- API: `https://mef.sysordemsistemas.com.br/api/v1`, no servidor compartilhado SysOrdem.
+- API: `https://mentefoco.sysordemsaude.com.br/api/v1`, no servidor compartilhado SysOrdem.
 - Identidade visual própria (não usar as cores SysOrdem).
 - Outras decisões e pendências: `docs/DECISOES.md`. Situação atual: `docs/STATUS.md`.
 

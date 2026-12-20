@@ -31,7 +31,7 @@
 - App não foi aberto no celular nem no navegador.
 - Envio de e-mail de recuperação de senha não existe (sem provedor); o pedido é registrado sem envio.
 - Contrato com a Central: `tenant` do chamado usa o próprio usuário (venda direta) — alinhar com a Central.
-- **Servidor ainda não instalado**: falta o dono criar o DNS e rodar os passos de `docs/IMPLANTACAO.md`. Nada está no ar em mef.sysordemsistemas.com.br.
+- **Servidor ainda não instalado**: falta o dono criar o DNS e rodar os passos de `docs/IMPLANTACAO.md`. Nada está no ar em mentefoco.sysordemsaude.com.br.
 - Aviso de versão só na versão web; nos apps das lojas, atualização pela loja (fase futura).
 - Na versão web a sessão não sobrevive a recarregar a página (o token de renovação fica só na memória).
 - Nenhum código existe ainda; nada foi compilado, testado ou implantado.

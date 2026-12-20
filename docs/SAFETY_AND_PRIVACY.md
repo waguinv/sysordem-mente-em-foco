@@ -52,7 +52,7 @@ Um job diário aplica os prazos e registra quantos itens apagou (sem conteúdo).
 ## Exigências das lojas de aplicativos
 Conferir as regras atuais da Apple e do Google antes de publicar. Itens já conhecidos:
 - **excluir a conta pelo próprio app** (Configurações → Dados → Excluir conta), não só por e-mail;
-- **Google Play:** link público na web para pedir exclusão de conta e dados (ex.: `https://mef.sysordemsistemas.com.br/excluir-conta`) e preenchimento do formulário de segurança dos dados;
+- **Google Play:** link público na web para pedir exclusão de conta e dados (ex.: `https://mentefoco.sysordemsaude.com.br/excluir-conta`) e preenchimento do formulário de segurança dos dados;
 - **Apple:** rótulos de privacidade na App Store; se houver login com Google ou outro login social, oferecer também "Entrar com Apple";
 - aviso de privacidade acessível por link público;
 - o app não pode se apresentar como dispositivo médico nem prometer resultado de saúde.

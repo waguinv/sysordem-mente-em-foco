@@ -6,7 +6,8 @@ Registro curto das decisões. Mudar uma decisão = nova linha explicando o porqu
 | Data | Decisão |
 |---|---|
 | 2026-12-19 | Sigla das telas: **MEF** (`MEF-MOD-NN`). |
-| 2026-12-19 | API em **mef.sysordemsistemas.com.br** (não no site principal). |
+| 2026-12-19 | API em **mef.sysordemsistemas.com.br** (não no site principal). Substituída em 2026-12-20. |
+| 2026-12-20 | Endereço do app e da API: **mentefoco.sysordemsaude.com.br** (domínio sysordemsaude.com.br, mesmo servidor compartilhado). |
 | 2026-12-19 | Roda no **servidor compartilhado** SysOrdem, com contêineres, rede, volume, banco e porta próprios. |
 | 2026-12-19 | **Marca própria**: o app não usa as cores SysOrdem (exceção à seção 8 do padrão, por ser app de bem-estar para o público geral). |
 | 2026-12-19 | Corrigir a documentação (prioridade alta da avaliação) antes de escrever código. |

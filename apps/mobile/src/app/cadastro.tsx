@@ -73,8 +73,8 @@ export default function Cadastro() {
         Li e aceito os termos de uso e o aviso de privacidade.
       </Caixa>
       {erros["termsVersion"] || erros["privacyVersion"] ? <Mensagem tipo="erro">É preciso aceitar os termos e o aviso de privacidade.</Mensagem> : null}
-      <Botao titulo="Ler os termos de uso" variante="texto" onPress={() => void Linking.openURL(`https://mef.sysordemsistemas.com.br/termos/v${VERSAO_TERMOS}`)} />
-      <Botao titulo="Ler o aviso de privacidade" variante="texto" onPress={() => void Linking.openURL(`https://mef.sysordemsistemas.com.br/privacidade/v${VERSAO_PRIVACIDADE}`)} />
+      <Botao titulo="Ler os termos de uso" variante="texto" onPress={() => void Linking.openURL(`https://mentefoco.sysordemsaude.com.br/termos/v${VERSAO_TERMOS}`)} />
+      <Botao titulo="Ler o aviso de privacidade" variante="texto" onPress={() => void Linking.openURL(`https://mentefoco.sysordemsaude.com.br/privacidade/v${VERSAO_PRIVACIDADE}`)} />
 
       <Paragrafo suave>Seus registros são seus. Nada é compartilhado com ninguém sem você escolher.</Paragrafo>
       <Botao titulo="Criar conta" onPress={() => void enviar()} carregando={enviando} />

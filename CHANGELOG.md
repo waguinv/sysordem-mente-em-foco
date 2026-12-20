@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-20 — Novo endereço
+- O app e a API passam a ficar em mentefoco.sysordemsaude.com.br (antes mef.sysordemsistemas.com.br). Nada estava no ar.
+
 ## 2026-12-20 — Implantação e atualização automática
 - Scripts para instalar no servidor compartilhado (docs/IMPLANTACAO.md), com backup antes de migrar.
 - Atualização automática a cada 10 minutos, só com CI aprovado; versão web do app com aviso de versão.
@@ -30,5 +33,5 @@
 - Lembrete diário de check-in passa a ser agendado no celular.
 - Modelo de dados e API completados (sessões, termos versionados, aparelhos, sincronização offline, exclusão de conta, exportação).
 - Contradições corrigidas (pasta `database/`, Expo Router, Redis, chat).
-- Registradas as decisões do dono: sigla MEF, API em mef.sysordemsistemas.com.br, servidor compartilhado, marca própria.
+- Registradas as decisões do dono: sigla MEF, API em mef.sysordemsistemas.com.br (trocado depois por mentefoco.sysordemsaude.com.br), servidor compartilhado, marca própria.
 - Criados `docs/STATUS.md`, `docs/DECISOES.md` e este changelog.

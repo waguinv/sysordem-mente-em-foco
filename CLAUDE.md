@@ -9,7 +9,7 @@
 
 ## Dados do projeto
 - Sigla das telas: `MEF` (`MEF-MOD-NN`, catálogo em `mobile/SCREEN_MAP.md` e depois em `packages/shared`).
-- API: `https://mef.sysordemsistemas.com.br/api/v1`, no servidor compartilhado SysOrdem.
+- API: `https://mentefoco.sysordemsaude.com.br/api/v1`, no servidor compartilhado SysOrdem.
 - Identidade visual própria (não usar os tokens de cor SysOrdem).
 - Público: somente maiores de 18 anos. Sem chat livre com IA.
 - Venda direta ao usuário (B2C); a única vendedora é a SysOrdem Sistemas.

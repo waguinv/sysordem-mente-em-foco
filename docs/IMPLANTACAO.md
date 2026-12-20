@@ -1,13 +1,13 @@
 # Implantação no servidor — Mente em Foco
 
-Endereço: `https://mef.sysordemsistemas.com.br`. O site (versão web do app) fica na raiz e a API em `/api/v1`.
+Endereço: `https://mentefoco.sysordemsaude.com.br`. O site (versão web do app) fica na raiz e a API em `/api/v1`.
 Servidor compartilhado SysOrdem: o projeto usa só os próprios nomes (`mente-em-foco`), a porta local `8021`
-e o site `mef.sysordemsistemas.com.br` no nginx. Não mexe nos outros sistemas.
+e o site `mentefoco.sysordemsaude.com.br` no nginx. Não mexe nos outros sistemas.
 
 **Todos os comandos abaixo rodam no terminal do servidor (Linux), não no PowerShell do Windows.**
 
 ## Antes de começar (uma vez)
-1. No painel do domínio, crie o registro **A** de `mef.sysordemsistemas.com.br` apontando para o IP do servidor.
+1. No painel do domínio, crie o registro **A** de `mentefoco.sysordemsaude.com.br` apontando para o IP do servidor.
 2. Confira que a porta 8021 está livre. O comando abaixo não pode mostrar nada:
 
 ```bash
@@ -54,7 +54,7 @@ Deve terminar com "Tudo certo.".
 5. Ligue o HTTPS:
 
 ```bash
-sudo certbot --nginx -d mef.sysordemsistemas.com.br
+sudo certbot --nginx -d mentefoco.sysordemsaude.com.br
 ```
 
 6. Ligue a atualização automática (a cada 10 minutos o servidor confere o GitHub):
@@ -93,7 +93,7 @@ sudo /opt/mente-em-foco/infra/deploy/compose.sh logs --tail 50 api
 ```
 
 ```bash
-curl -s https://mef.sysordemsistemas.com.br/versao.json
+curl -s https://mentefoco.sysordemsaude.com.br/versao.json
 ```
 
 Nunca rode `docker system prune`, `docker volume prune` nem `docker compose down -v`: o servidor é compartilhado e o

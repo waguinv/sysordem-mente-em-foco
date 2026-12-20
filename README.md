@@ -36,7 +36,7 @@ Ajudar o usuário a registrar seu dia, acompanhar padrões ao longo do tempo, re
 
 ## Dados do projeto
 - Sigla das telas: **MEF**
-- API: `https://mef.sysordemsistemas.com.br/api/v1` (servidor compartilhado SysOrdem)
+- API: `https://mentefoco.sysordemsaude.com.br/api/v1` (servidor compartilhado SysOrdem)
 - Identidade visual: marca própria
 - Público: maiores de 18 anos
 

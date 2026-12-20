@@ -4,7 +4,7 @@
 # Uso: sudo ./instalar_nginx.sh
 set -euo pipefail
 raiz="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-DOMINIO="mef.sysordemsistemas.com.br"
+DOMINIO="mentefoco.sysordemsaude.com.br"
 site="/etc/nginx/sites-available/$DOMINIO"
 link="/etc/nginx/sites-enabled/$DOMINIO"
 snippet="/etc/nginx/snippets/mef-seguranca.conf"

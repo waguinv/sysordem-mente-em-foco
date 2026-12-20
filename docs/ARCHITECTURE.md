@@ -10,9 +10,9 @@ App (Expo) ──→ API NestJS ──→ PostgreSQL
 ```
 
 ## Endereços e servidor
-- API de produção: `https://mef.sysordemsistemas.com.br/api/v1`.
+- API de produção: `https://mentefoco.sysordemsaude.com.br/api/v1`.
 - Roda no **servidor compartilhado SysOrdem**, com contêineres, rede, volume, banco e porta próprios do MEF e site próprio no nginx. Nunca usar comandos que afetem os outros projetos (ver padrão SysOrdem, seção 7).
-- Versão no ar publicada em `https://mef.sysordemsistemas.com.br/versao.json`.
+- Versão no ar publicada em `https://mentefoco.sysordemsaude.com.br/versao.json`.
 
 ## Monorepo
 - `apps/mobile`: Expo + React Native + Expo Router (decidido)

@@ -15,7 +15,7 @@ N8N_WEBHOOK_SECRET=replace_with_long_random_secret
 PUSH_PROVIDER=expo
 SENTRY_DSN=
 APP_PUBLIC_API_URL=http://localhost:3000/api/v1
-# Produção: APP_PUBLIC_API_URL=https://mef.sysordemsistemas.com.br/api/v1
+# Produção: APP_PUBLIC_API_URL=https://mentefoco.sysordemsaude.com.br/api/v1
 
 # Central SysOrdem (ver docs/INTEGRACAO_CENTRAL.md)
 SUPPORT_CENTRAL_URL=https://<endereco-da-central>/api
