@@ -57,3 +57,6 @@ Ajudar o usuário a registrar seu dia, acompanhar padrões ao longo do tempo, re
 - Não criar pontuações clínicas proprietárias que pareçam diagnóstico.
 - O usuário controla consentimentos, exportação e exclusão.
 - A aplicação deve continuar útil mesmo quando IA ou n8n estiverem indisponíveis.
+
+## Implantação
+Passos para instalar no servidor: [docs/IMPLANTACAO.md](docs/IMPLANTACAO.md).

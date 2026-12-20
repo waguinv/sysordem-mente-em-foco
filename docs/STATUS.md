@@ -16,6 +16,9 @@
 - Docker Compose local (`infra/`), CI do GitHub (`.github/workflows/ci.yml`), migrações iniciais.
 
 ## Verificado
+- Implantação (2026-12-20): imagens da API e da versão web compilam; ensaio completo no CI num Linux limpo (banco, migrações, backup na segunda implantação, API, nginx, cabeçalhos de segurança, versao.json, portas fechadas) passou.
+- Atualização automática: 8 cenários ensaiados (sem mudança, CI pendente, reprovado, aprovado, git pull à mão, falha sem nova tentativa, divergência). Quebrada de propósito a checagem do CI: o ensaio acusou 2 falhas; restaurada, passou.
+- App: aviso de versão ("App atualizado" / "Atualizar agora") com 4 testes; total 9 testes no app.
 - Docker local funcionando (2026-12-20): banco de desenvolvimento no ar, migrações aplicadas e os 15 testes de integração passaram também no computador do dono.
 - CI do GitHub aprovado (commit f1286d9): tipos, lint, testes unitários e **15 testes de integração da API com PostgreSQL 18 real**, incluindo as migrações aplicadas do zero.
 - Pacote compartilhado: tipos ok, 14 testes passando, build ok.
@@ -28,7 +31,9 @@
 - App não foi aberto no celular nem no navegador.
 - Envio de e-mail de recuperação de senha não existe (sem provedor); o pedido é registrado sem envio.
 - Contrato com a Central: `tenant` do chamado usa o próprio usuário (venda direta) — alinhar com a Central.
-- Atualização automática e aviso de versão (padrão SysOrdem) ainda não implementados.
+- **Servidor ainda não instalado**: falta o dono criar o DNS e rodar os passos de `docs/IMPLANTACAO.md`. Nada está no ar em mef.sysordemsistemas.com.br.
+- Aviso de versão só na versão web; nos apps das lojas, atualização pela loja (fase futura).
+- Na versão web a sessão não sobrevive a recarregar a página (o token de renovação fica só na memória).
 - Nenhum código existe ainda; nada foi compilado, testado ou implantado.
 - O repositório Git ainda não foi criado.
 - O texto do protocolo de risco e os contatos de ajuda **não foram validados** por profissional de saúde.

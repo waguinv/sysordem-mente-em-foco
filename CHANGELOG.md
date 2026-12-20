@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-20 — Implantação e atualização automática
+- Scripts para instalar no servidor compartilhado (docs/IMPLANTACAO.md), com backup antes de migrar.
+- Atualização automática a cada 10 minutos, só com CI aprovado; versão web do app com aviso de versão.
+- Docker local voltou a funcionar; testes de integração passam também no computador do dono.
+
 ## 2026-12-20 — Fase 0 (fundação, parcial)
 - Monorepo com API, app e pacote compartilhado; login, suporte com a Central, telas iniciais e Ajuda agora.
 - Testes de integração escritos, mas ainda não rodados (Docker indisponível).
