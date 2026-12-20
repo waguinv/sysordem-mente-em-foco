@@ -54,4 +54,5 @@ jobs:
           sudo apt-get install -y -qq nginx > /dev/null
           sudo systemctl start nginx
           sudo infra/deploy/instalar_nginx.sh
+          sleep 3  # o reload do nginx troca os processos aos poucos
           bash infra/deploy/teste_fumaca.sh
