@@ -37,7 +37,7 @@ confere "documentação da API fechada" "$(codigo "$BASE/api/docs")" 404
 echo "--- portas"
 portas="$(ss -ltn | awk 'NR>1 {print $4}')"
 nao_tem "banco sem porta publicada" "$portas" ":5432"
-tem "API só em 127.0.0.1" "$portas" "127.0.0.1:${API_PORT:-8021}"
+tem "API só em 127.0.0.1" "$portas" "127.0.0.1:${API_PORT:-8031}"
 
 if [ "$falhas" -gt 0 ]; then echo "$falhas verificação(ões) falharam."; exit 1; fi
 echo "Tudo certo."

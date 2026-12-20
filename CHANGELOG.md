@@ -2,6 +2,7 @@
 
 ## 2026-12-20 — Novo endereço
 - O app e a API passam a ficar em mentefoco.sysordemsaude.com.br (antes mef.sysordemsistemas.com.br). Nada estava no ar.
+- A API passa a usar a porta local 8031 no servidor (a 8021 já é da loja virtual).
 
 ## 2026-12-20 — Implantação e atualização automática
 - Scripts para instalar no servidor compartilhado (docs/IMPLANTACAO.md), com backup antes de migrar.

@@ -31,7 +31,7 @@ services:
       APP_VERSION: ${APP_VERSION:-desconhecida}
     depends_on:
       db: {condition: service_healthy}
-    ports: ["127.0.0.1:${API_PORT:-8021}:3000"]
+    ports: ["127.0.0.1:${API_PORT:-8031}:3000"]
 networks:
   default:
     name: mente-em-foco

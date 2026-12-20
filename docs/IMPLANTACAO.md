@@ -1,17 +1,17 @@
 # Implantação no servidor — Mente em Foco
 
 Endereço: `https://mentefoco.sysordemsaude.com.br`. O site (versão web do app) fica na raiz e a API em `/api/v1`.
-Servidor compartilhado SysOrdem: o projeto usa só os próprios nomes (`mente-em-foco`), a porta local `8021`
+Servidor compartilhado SysOrdem: o projeto usa só os próprios nomes (`mente-em-foco`), a porta local `8031`
 e o site `mentefoco.sysordemsaude.com.br` no nginx. Não mexe nos outros sistemas.
 
 **Todos os comandos abaixo rodam no terminal do servidor (Linux), não no PowerShell do Windows.**
 
 ## Antes de começar (uma vez)
 1. No painel do domínio, crie o registro **A** de `mentefoco.sysordemsaude.com.br` apontando para o IP do servidor.
-2. Confira que a porta 8021 está livre. O comando abaixo não pode mostrar nada:
+2. Confira que a porta 8031 está livre. O comando abaixo não pode mostrar nada:
 
 ```bash
-ss -ltn | grep 8021
+ss -ltn | grep 8031
 ```
 
 Se mostrar algo, outra aplicação já usa a porta: avise antes de continuar.
