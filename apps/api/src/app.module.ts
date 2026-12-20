@@ -29,7 +29,7 @@ export function criarAppModule(env: Env) {
     imports: [
       JwtModule.register({ secret: env.JWT_ACCESS_SECRET }),
       ThrottlerModule.forRoot([
-        { name: "default", ttl: minutes(1), limit: env.NODE_ENV === "test" ? 10_000 : 100 },
+        { name: "default", ttl: minutes(1), limit: 100, skipIf: () => env.NODE_ENV === "test" },
         {
           name: "account",
           ttl: minutes(15),
