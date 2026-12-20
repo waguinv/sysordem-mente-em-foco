@@ -52,5 +52,6 @@ jobs:
       - name: Site no nginx
         run: |
           sudo apt-get install -y -qq nginx > /dev/null
+          sudo systemctl start nginx
           sudo infra/deploy/instalar_nginx.sh
           bash infra/deploy/teste_fumaca.sh
