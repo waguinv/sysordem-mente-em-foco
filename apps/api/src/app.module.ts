@@ -11,6 +11,7 @@ import { AuthService } from "./auth/auth.service.js";
 import { CheckinController, ConsentController } from "./checkin/checkin.controller.js";
 import { CheckinService } from "./checkin/checkin.service.js";
 import { ConsentService } from "./checkin/consent.service.js";
+import { SyncController } from "./checkin/sync.controller.js";
 import { EmailSender, EmailSenderDesligado } from "./auth/email.sender.js";
 import { ErrorFilter } from "./common/error.filter.js";
 import { ENV, type Env } from "./config/env.js";
@@ -42,7 +43,7 @@ export function criarAppModule(env: Env) {
         },
       ]),
     ],
-    controllers: [HealthController, AuthController, MeController, SupportController, ConsentController, CheckinController],
+    controllers: [HealthController, AuthController, MeController, SupportController, ConsentController, CheckinController, SyncController],
     providers: [
       { provide: ENV, useValue: env },
       PrismaService,

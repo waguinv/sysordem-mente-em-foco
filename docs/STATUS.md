@@ -22,7 +22,12 @@
 - Observações criptografadas (AES-256-GCM); chave gerada na implantação se faltar, nunca trocada sozinha.
 - Protocolo de risco: observação com expressão da lista salva normalmente e mostra o cartão "Parece que hoje está pesado"; auditoria só registra que o cartão apareceu (`origin: free_text`), sem texto.
 
+## Fase 1 — feito em 2026-12-21
+- Check-in sem internet: guardado no aparelho (armazenamento seguro no celular; memória da aba na web) e enviado sozinho por `POST /sync` quando a conexão volta; tela Hoje mostra quantos esperam envio; cartão de ajuda funciona sem internet.
+
 ## Verificado
+- Check-in sem internet (2026-12-21): 33 testes de integração na API (6 novos de sincronização: consentimento, reenvio sem duplicar, edição mais nova vence, item recusado não trava os outros, isolamento entre pessoas, validação) e 22 no app (fila na web e no celular com armazenamento simulado, tela sem internet). Quebradas de propósito: a exigência de consentimento na sincronização (1 teste falhou) e o isolamento entre pessoas (2 falharam); restauradas, tudo passou.
+- No navegador em tamanho de celular, com API local: API desligada → check-in guardado no aparelho → Hoje mostrou "1 check-in guardado…" → API religada → enviado sozinho em cerca de 35 s e conferido no banco.
 - Check-in (2026-12-20): 18 testes no pacote compartilhado, 15 unitários e 27 de integração na API (incluindo isolamento entre pessoas, consentimento, criptografia no banco, auditoria sem texto, cartão de ajuda), 13 no app. Quebradas de propósito: a regra de isolamento (1 teste falhou) e a exigência de consentimento (2 falharam); restauradas, tudo passou. Geração da chave ensaiada (cria quando falta, mantém quando existe, recusa formato inválido).
 - Fluxo completo aberto no navegador em tamanho de celular, com API e banco locais: cadastro → consentimento → check-in → cartão de ajuda → histórico → edição → exclusão. No banco a observação ficou cifrada (`v1:`).
 - **No ar desde 2026-12-20** em https://mentefoco.sysordemsaude.com.br (servidor compartilhado, porta local 8031). Conferido de fora: HTTPS com certificado, HTTP redireciona para HTTPS, `/versao.json` publicado, API com banco saudável, `/me` exige login, documentação da API fechada, cabeçalhos de segurança; teste final no servidor "Tudo certo."; atualização automática ligada (timer a cada 10 minutos); backup diário às 3h agendado e um backup manual feito com sucesso.
@@ -40,7 +45,8 @@
 ## NÃO verificado
 - O Prisma não tem migração de descida: o ciclo conferido é apagar o banco de testes e aplicar tudo de novo (feito a cada execução do CI).
 - App não foi aberto num celular de verdade nem nos apps das lojas; cadastro, login e check-in **no ar** não foram testados (não criei conta em produção).
-- Check-in offline (fila no celular e `POST /sync`) ainda não existe: sem internet, o check-in mostra erro e pede para tentar de novo.
+- Fila no celular de verdade (Keychain/Keystore) não foi testada num aparelho; o iOS antigo recusava valores acima de ~2 KB e uma observação longa com acentos pode passar disso. Na web a fila se perde ao recarregar a página.
+- Edição e exclusão pelo histórico ainda exigem internet (só o check-in do dia funciona sem conexão).
 - Histórico em calendário e painel de tendências ainda não existem.
 - Lista de expressões do protocolo de risco e texto do consentimento continuam RASCUNHO (revisão profissional e jurídica pendentes).
 - Envio de e-mail de recuperação de senha não existe (sem provedor); o pedido é registrado sem envio.
@@ -55,7 +61,7 @@
 - O contrato `sysordem.product.admin/v1` foi lido só pelo resumo da Central; as rotas exatas precisam ser conferidas no contrato oficial antes de implementar. O contrato de suporte (`CENTRAL_CONTRACT.md` do sysordem-mobile) também não foi lido na íntegra.
 
 ## Próximo passo
-Fase 1: check-in offline (fila no celular + `POST /sync`), depois projetos, tarefas e retomada; painel de 7 dias. Pendências paralelas: provedor de e-mail, sessão na web ao recarregar, integração com a Central.
+Fase 1: projetos, tarefas e próxima ação; depois retomada e painel de 7 dias. Pendências paralelas: provedor de e-mail, sessão na web ao recarregar, integração com a Central.
 
 ## Pendências do dono
 Ver `DECISOES.md`, seção "Pendentes".

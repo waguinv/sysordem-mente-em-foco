@@ -8,9 +8,11 @@ import {
   type CheckinSalvoResposta,
   type EditarCheckinEntrada,
   type FiltroCheckins,
+  type ItemSync,
   type NovoCheckinEntrada,
+  type ResultadoSync,
 } from "@mef/shared";
-import { HttpStatus, Inject, Injectable } from "@nestjs/common";
+import { HttpException, HttpStatus, Inject, Injectable } from "@nestjs/common";
 
 import { AuditService } from "../audit/audit.service.js";
 import { erroApi } from "../common/error.filter.js";
@@ -48,7 +50,44 @@ export class CheckinService {
   async salvar(userId: string, dados: NovoCheckinEntrada): Promise<CheckinSalvoResposta> {
     const usuario = await this.usuarioAtivo(userId);
     await this.exigirConsentimento(userId);
-    if (dados.localDate > somarDias(dataLocalHoje(usuario.timezone), 1)) {
+    const r = await this.aplicar(userId, usuario.timezone, dados);
+    return { checkin: r.checkin, supportPrompt: r.conflito ? false : await this.oferecerAjuda(userId, dados.notes) };
+  }
+
+  /**
+   * Fila enviada pelo celular depois de ficar sem internet. Cada item é aplicado sozinho e de forma
+   * idempotente (mesmo id reenviado não duplica); um item recusado não impede os outros.
+   * O cartão de ajuda já foi oferecido no aparelho na hora do registro, então aqui não se repete.
+   */
+  async sincronizar(userId: string, itens: ItemSync[]): Promise<ResultadoSync[]> {
+    const usuario = await this.usuarioAtivo(userId);
+    const consentiu = await this.consentimentos.temAtivo(userId, "wellbeing_records");
+    const resultados: ResultadoSync[] = [];
+    for (const item of itens) {
+      if (!consentiu) {
+        resultados.push({ id: item.id, status: "rejected", code: "consent_required" });
+        continue;
+      }
+      try {
+        if (item.op === "delete") {
+          const r = await this.prisma.dailyCheckin.deleteMany({ where: { id: item.id, userId } });
+          if (r.count > 0) await this.audit.registrar("checkin_deleted", { userId, resourceType: "daily_checkin", resourceId: item.id });
+          resultados.push({ id: item.id, status: "applied" });
+        } else {
+          const r = await this.aplicar(userId, usuario.timezone, { ...item.data, id: item.id, clientUpdatedAt: item.clientUpdatedAt });
+          resultados.push({ id: item.id, status: r.conflito ? "conflict_server_newer" : "applied", checkin: r.checkin });
+        }
+      } catch (e) {
+        const corpo = e instanceof HttpException ? (e.getResponse() as { code?: unknown }) : null;
+        if (!corpo) throw e;
+        resultados.push({ id: item.id, status: "rejected", code: typeof corpo.code === "string" ? corpo.code : "rejected" });
+      }
+    }
+    return resultados;
+  }
+
+  private async aplicar(userId: string, timezone: string, dados: NovoCheckinEntrada): Promise<{ checkin: CheckinResposta; conflito: boolean }> {
+    if (dados.localDate > somarDias(dataLocalHoje(timezone), 1)) {
       throw erroApi(HttpStatus.UNPROCESSABLE_ENTITY, "date_in_future", "Não dá para registrar um dia que ainda não chegou.");
     }
 
@@ -72,7 +111,7 @@ export class CheckinService {
     if (existente) {
       // envio atrasado (feito offline antes da última edição) não sobrescreve o que já está salvo
       if (clientUpdatedAt && existente.clientUpdatedAt && clientUpdatedAt < existente.clientUpdatedAt) {
-        return { checkin: this.paraResposta(existente), supportPrompt: false };
+        return { checkin: this.paraResposta(existente), conflito: true };
       }
       salvo = await this.prisma.dailyCheckin.update({ where: { id: existente.id }, data: conteudo });
     } else if (porId) {
@@ -83,7 +122,7 @@ export class CheckinService {
         data: { id: dados.id ?? randomUUID(), userId, localDate: paraData(dados.localDate), ...conteudo },
       });
     }
-    return { checkin: this.paraResposta(salvo), supportPrompt: await this.oferecerAjuda(userId, dados.notes) };
+    return { checkin: this.paraResposta(salvo), conflito: false };
   }
 
   async listar(userId: string, filtro: FiltroCheckins): Promise<CheckinResposta[]> {

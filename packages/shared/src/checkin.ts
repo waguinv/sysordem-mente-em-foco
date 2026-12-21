@@ -100,6 +100,42 @@ export const filtroCheckinsSchema = z
   .refine((o) => !o.from || !o.to || o.from <= o.to, "O início precisa ser antes do fim.");
 export type FiltroCheckins = z.infer<typeof filtroCheckinsSchema>;
 
+/** Máximo de alterações enviadas de uma vez pela fila do celular. */
+export const MAX_ITENS_SYNC = 50;
+
+const dadosCheckinSync = z.object({ localDate: dataLocal, ...camposCheckin, notes: camposCheckin.notes.default(null) });
+
+/** Uma alteração feita sem internet: o id é sempre o gerado no celular. */
+export const itemSyncSchema = z.discriminatedUnion("op", [
+  z.object({
+    entity: z.literal("checkin"),
+    op: z.literal("upsert"),
+    id: z.uuid("Identificador inválido."),
+    clientUpdatedAt: z.iso.datetime({ offset: true }),
+    data: dadosCheckinSync,
+  }),
+  z.object({
+    entity: z.literal("checkin"),
+    op: z.literal("delete"),
+    id: z.uuid("Identificador inválido."),
+    clientUpdatedAt: z.iso.datetime({ offset: true }),
+  }),
+]);
+export type ItemSync = z.infer<typeof itemSyncSchema>;
+
+export const syncSchema = z.object({
+  items: z.array(itemSyncSchema).min(1, "Nada para enviar.").max(MAX_ITENS_SYNC, `Envie no máximo ${MAX_ITENS_SYNC} alterações por vez.`),
+});
+export type SyncEntrada = z.infer<typeof syncSchema>;
+
+export interface ResultadoSync {
+  id: string;
+  /** applied: salvo; conflict_server_newer: o servidor tem versão mais nova (a do celular é descartada); rejected: recusado (ver code) */
+  status: "applied" | "conflict_server_newer" | "rejected";
+  code?: string;
+  checkin?: CheckinResposta;
+}
+
 export interface CheckinResposta {
   id: string;
   localDate: string;

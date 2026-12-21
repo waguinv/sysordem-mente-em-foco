@@ -39,7 +39,7 @@ A documentação completa (OpenAPI/Swagger) será gerada a partir do código na 
 - `PATCH /obstacles/:id` (marcar resolvido, próximo passo)
 
 ## Sincronização offline
-- `POST /sync` — recebe a fila de alterações feitas offline (`[{entity, id, op, data, client_updated_at}]`), aplica cada uma de forma idempotente e devolve o resultado por item (`applied`, `conflict_server_newer`, `rejected`).
+- `POST /sync` — recebe `{items: [{entity: "checkin", op: "upsert"|"delete", id, clientUpdatedAt, data}]}` (até 50 por vez), aplica cada um de forma idempotente e devolve `{results: [{id, status, code?, checkin?}]}` com `applied`, `conflict_server_newer` ou `rejected` (ex.: `consent_required`, `date_in_future`, `checkin_id_conflict`). Um item recusado não impede os outros. Não repete o cartão de ajuda (o aparelho já mostrou na hora do registro).
 
 ## Painel
 - `GET /dashboard?period=7d|30d|90d` — médias e contagens descritivas, sem rótulos clínicos.

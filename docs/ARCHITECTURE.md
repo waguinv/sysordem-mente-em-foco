@@ -46,6 +46,8 @@ Login próprio com e-mail e senha: senha com hash forte (argon2id), token de ace
 - Ao voltar a internet, envia a fila; o servidor aceita o mesmo id mais de uma vez sem duplicar (idempotência).
 - Conflito: vence a alteração mais recente por registro (`updated_at` do cliente, conferido pelo servidor); check-in é único por dia (`user_id` + `local_date`), então dois check-ins do mesmo dia viram uma edição.
 - Tokens e fila local ficam em armazenamento seguro/criptografado no aparelho, nunca em armazenamento comum sem proteção.
+- Fila (feita em 2026-12-21): só check-ins, um item por dia, guardado com o id da conta (só é enviado para a mesma pessoa). Envio ao entrar, a cada minuto com o app aberto, ao voltar para o app e quando o navegador avisa que a internet voltou. Sair da conta apaga a fila (com aviso se houver itens não enviados).
+- Na versão web a fila fica só na memória da aba (como o token): recarregar a página perde o que não foi enviado.
 
 ## Lembretes
 - **Lembrete diário de check-in:** agendado no próprio celular (notificação local). Funciona offline, não precisa de servidor nem de token de push, e respeita horário e silêncio escolhidos pelo usuário.

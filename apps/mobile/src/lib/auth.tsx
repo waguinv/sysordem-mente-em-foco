@@ -2,6 +2,7 @@ import type { CadastroEntrada, LoginEntrada, TokensResposta, UsuarioResposta } f
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import { chamarApi, ErroApi } from "./api";
+import { limparFila } from "./fila";
 import { apagarRefreshToken, lerRefreshToken, salvarRefreshToken } from "./sessao";
 
 interface EstadoAuth {
@@ -93,6 +94,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const refresh = await lerRefreshToken();
     if (refresh) await chamarApi("/auth/logout", { method: "POST", body: { refreshToken: refresh } }).catch(() => undefined);
     await apagarRefreshToken();
+    // o que ficou na fila é desta pessoa: não pode ser enviado na conta de quem entrar depois
+    await limparFila().catch(() => undefined);
     acesso.current = null;
     setUsuario(null);
   }, []);

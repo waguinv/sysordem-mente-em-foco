@@ -389,3 +389,79 @@ describe("check-in diário", () => {
     await http.post("/api/v1/checkins").send({ ...base, localDate: hoje }).expect(401);
   });
 });
+
+describe("sincronização da fila feita sem internet", () => {
+  const dados = { focusScore: 2, energyScore: 2, mood: "anxious", sleepBand: "lt5", execution: "blocked", notes: "feito sem internet" };
+  let token = "";
+  const auth = () => ({ Authorization: `Bearer ${token}` });
+  const item = (id: string, localDate: string, clientUpdatedAt: string, extra: Record<string, unknown> = {}) => ({
+    entity: "checkin",
+    op: "upsert",
+    id,
+    clientUpdatedAt,
+    data: { ...dados, localDate, ...extra },
+  });
+
+  beforeAll(async () => {
+    const r = await http.post("/api/v1/auth/register").send(cadastro("sync@exemplo.com")).expect(201);
+    token = r.body.accessToken;
+  });
+
+  it("sem consentimento, recusa cada item sem perder nada no celular", async () => {
+    const r = await http.post("/api/v1/sync").set(auth()).send({ items: [item("aaaaaaaa-0000-4000-8000-000000000001", "2026-02-01", "2026-02-01T10:00:00Z")] }).expect(200);
+    expect(r.body.results).toEqual([{ id: "aaaaaaaa-0000-4000-8000-000000000001", status: "rejected", code: "consent_required" }]);
+  });
+
+  it("aplica a fila, e reenviar a mesma fila não duplica", async () => {
+    await http.put("/api/v1/me/consents").set(auth()).send({ purpose: "wellbeing_records", version: "1", granted: true }).expect(200);
+    const fila = {
+      items: [
+        item("aaaaaaaa-0000-4000-8000-000000000001", "2026-02-01", "2026-02-01T10:00:00Z"),
+        item("aaaaaaaa-0000-4000-8000-000000000002", "2026-02-02", "2026-02-02T10:00:00Z"),
+      ],
+    };
+    const r = await http.post("/api/v1/sync").set(auth()).send(fila).expect(200);
+    expect(r.body.results.map((x: { status: string }) => x.status)).toEqual(["applied", "applied"]);
+    expect(r.body.results[0].checkin).toMatchObject({ id: "aaaaaaaa-0000-4000-8000-000000000001", notes: "feito sem internet" });
+    await http.post("/api/v1/sync").set(auth()).send(fila).expect(200);
+    const lista = await http.get("/api/v1/checkins?from=2026-02-01&to=2026-02-28").set(auth()).expect(200);
+    expect(lista.body).toHaveLength(2);
+  });
+
+  it("edição mais nova no servidor vence a da fila atrasada", async () => {
+    await http.post("/api/v1/checkins").set(auth()).send({ ...dados, localDate: "2026-02-03", focusScore: 5, clientUpdatedAt: "2026-02-03T22:00:00Z" }).expect(201);
+    const r = await http.post("/api/v1/sync").set(auth()).send({ items: [item("aaaaaaaa-0000-4000-8000-000000000003", "2026-02-03", "2026-02-03T09:00:00Z")] }).expect(200);
+    expect(r.body.results[0]).toMatchObject({ status: "conflict_server_newer", checkin: { focusScore: 5 } });
+  });
+
+  it("um item recusado não impede os outros", async () => {
+    const r = await http.post("/api/v1/sync").set(auth()).send({
+      items: [item("aaaaaaaa-0000-4000-8000-000000000004", "2099-01-01", "2026-02-04T10:00:00Z"), item("aaaaaaaa-0000-4000-8000-000000000005", "2026-02-05", "2026-02-05T10:00:00Z")],
+    }).expect(200);
+    expect(r.body.results).toEqual([
+      { id: "aaaaaaaa-0000-4000-8000-000000000004", status: "rejected", code: "date_in_future" },
+      expect.objectContaining({ id: "aaaaaaaa-0000-4000-8000-000000000005", status: "applied" }),
+    ]);
+  });
+
+  it("não aplica nada no registro de outra pessoa", async () => {
+    const outro = await http.post("/api/v1/auth/register").send(cadastro("sync-outro@exemplo.com")).expect(201);
+    const t2 = outro.body.accessToken as string;
+    await http.put("/api/v1/me/consents").set("Authorization", `Bearer ${t2}`).send({ purpose: "wellbeing_records", version: "1", granted: true }).expect(200);
+    const id = "aaaaaaaa-0000-4000-8000-000000000001";
+    const r = await http.post("/api/v1/sync").set("Authorization", `Bearer ${t2}`).send({
+      items: [item(id, "2026-02-01", "2030-01-01T00:00:00Z", { focusScore: 1 }), { entity: "checkin", op: "delete", id, clientUpdatedAt: "2030-01-01T00:00:00Z" }],
+    }).expect(200);
+    expect(r.body.results[0]).toEqual({ id, status: "rejected", code: "checkin_id_conflict" });
+    const meu = await http.get(`/api/v1/checkins/${id}`).set(auth()).expect(200);
+    expect(meu.body.focusScore).toBe(2);
+  });
+
+  it("valida a fila inteira antes de aplicar", async () => {
+    await http.post("/api/v1/sync").set(auth()).send({ items: [] }).expect(422);
+    await http.post("/api/v1/sync").set(auth()).send({ items: [{ entity: "checkin", op: "upsert", id: "nao-e-uuid", clientUpdatedAt: "x", data: {} }] }).expect(422);
+    const muitos = Array.from({ length: 51 }, (_, i) => item(`aaaaaaaa-0000-4000-8000-${String(100 + i).padStart(12, "0")}`, "2026-03-01", "2026-03-01T10:00:00Z"));
+    await http.post("/api/v1/sync").set(auth()).send({ items: muitos }).expect(422);
+    await http.post("/api/v1/sync").send({ items: [] }).expect(401);
+  });
+});

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-21 — Check-in sem internet
+- Sem internet, o check-in fica guardado no aparelho e é enviado sozinho quando a conexão volta.
+- A tela Hoje mostra quantos check-ins esperam envio; sair da conta avisa antes de apagar os não enviados.
+- O cartão de ajuda aparece mesmo sem internet.
+
 ## 2026-12-20 — Check-in diário
 - Check-in do dia com foco, disposição, como se sentiu, sono, execução e observação opcional (guardada criptografada).
 - Consentimento específico para os registros de bem-estar, com opção de retirar.

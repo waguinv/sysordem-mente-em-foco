@@ -33,6 +33,8 @@ Registro curto das decisões. Mudar uma decisão = nova linha explicando o porqu
 | 2026-12-19 | Cobrança nunca bloqueia exportar/excluir dados nem a tela "Ajuda agora". | Direitos do titular e segurança. |
 | 2026-12-20 | Excluir um check-in apaga de verdade, sem cópia "apagada" guardada. | Privacidade: o que a pessoa apaga some do banco (e dos backups em até 30 dias). |
 | 2026-12-20 | Observações criptografadas com AES-256-GCM e chave `NOTES_ENCRYPTION_KEY` no arquivo de segredos do servidor, gerada na primeira implantação e nunca trocada automaticamente. | Perder a chave = perder as observações: o dono guarda cópia do `.env.producao` fora do servidor. |
+| 2026-12-21 | Sem internet, o protocolo de risco roda no próprio aparelho (mesma lista do servidor) para mostrar o cartão de ajuda na hora; a sincronização não repete o cartão. | A ajuda não pode depender de internet. |
+| 2026-12-21 | Na web, a fila de check-ins fica só na memória da aba. | Mesmo critério do token: nada sensível em armazenamento comum do navegador. |
 
 ## Pendentes
 | Decisão | Até quando | Quem |

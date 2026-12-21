@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
+import { SincronizarFila } from "../components/sincronizar-fila";
 import { Botao, Mensagem, Paragrafo, Titulo } from "../components/ui";
 import { AuthProvider } from "../lib/auth";
 import { VERSAO_APP } from "../lib/config";
@@ -17,6 +18,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <AuthProvider>
         <StatusBar style="dark" />
+        <SincronizarFila />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cores.fundo } }} />
       </AuthProvider>
     </SafeAreaProvider>

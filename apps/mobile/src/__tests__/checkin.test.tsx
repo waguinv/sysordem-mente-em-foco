@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
 import Checkin from "../app/checkin";
+import { ErroApi } from "../lib/api";
+import { lerFila, limparFila } from "../lib/fila";
 
 const mockChamar = jest.fn();
 const chamar = mockChamar;
@@ -18,6 +20,17 @@ jest.mock("react-native-safe-area-context", () => {
   const { View } = jest.requireActual("react-native");
   return { SafeAreaView: View, SafeAreaProvider: View, useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
 });
+
+jest.mock("expo-secure-store", () => {
+  const mockGuardado = new Map<string, string>();
+  return {
+    getItemAsync: (k: string) => Promise.resolve(mockGuardado.get(k) ?? null),
+    setItemAsync: (k: string, v: string) => Promise.resolve(void mockGuardado.set(k, v)),
+    deleteItemAsync: (k: string) => Promise.resolve(void mockGuardado.delete(k)),
+  };
+});
+
+jest.mock("expo-crypto", () => ({ randomUUID: () => "dddddddd-dddd-4ddd-8ddd-dddddddddddd", getRandomValues: (b: Uint8Array) => b }));
 
 jest.mock("../lib/auth", () => {
   const mockUsuario = { id: "u1", email: "a@b.com", displayName: "Ana", timezone: "America/Sao_Paulo" };
@@ -93,5 +106,22 @@ describe("check-in do dia (MEF-CHK-01)", () => {
     await fireEvent.press(screen.getByText("Salvar check-in"));
     expect(await screen.findByTestId("cartao-ajuda")).toBeTruthy();
     expect(screen.getByText("Ver opções de ajuda")).toBeTruthy();
+  });
+
+  it("sem internet, guarda no aparelho, avisa e ainda oferece ajuda quando preciso", async () => {
+    await limparFila();
+    const offline = new ErroApi("Sem conexão", 0, "offline");
+    chamar.mockImplementation(() => Promise.reject(offline));
+    await render(<Checkin />);
+    expect(await screen.findByText(/Pode registrar mesmo assim/)).toBeTruthy();
+    await preencher();
+    await fireEvent.changeText(screen.getByLabelText("Observação (opcional)"), "hoje eu quero morrer");
+    await fireEvent.press(screen.getByText("Salvar check-in"));
+    expect(await screen.findByText(/ficou guardado neste aparelho/)).toBeTruthy();
+    expect(screen.getByTestId("cartao-ajuda")).toBeTruthy();
+    const fila = await lerFila("u1");
+    expect(fila).toHaveLength(1);
+    expect(fila[0]).toMatchObject({ id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", op: "upsert", data: { focusScore: 3, mood: "calm" } });
+    await limparFila();
   });
 });
