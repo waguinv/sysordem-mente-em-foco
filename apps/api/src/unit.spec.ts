@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { conferirSenha, gerarHashSenha, HASH_FALSO } from "./auth/password.js";
 import { hashToken, novoTokenOpaco } from "./auth/token.js";
+import { Cifra } from "./checkin/cifra.js";
 import { carregarEnv } from "./config/env.js";
 import { assinar, conferirAssinatura } from "./support/central-signature.js";
 import { classificarResposta, esperaReenvio } from "./support/support.service.js";
@@ -79,7 +80,7 @@ describe("envio de chamados", () => {
 });
 
 describe("configuração", () => {
-  const base = { DATABASE_URL: "postgresql://x", JWT_ACCESS_SECRET: "a".repeat(40) };
+  const base = { DATABASE_URL: "postgresql://x", JWT_ACCESS_SECRET: "a".repeat(40), NOTES_ENCRYPTION_KEY: "ab".repeat(32) };
 
   it("aplica padrões e trata campos vazios da Central como ausentes", () => {
     const env = carregarEnv({ ...base, SUPPORT_CENTRAL_URL: "", SUPPORT_CENTRAL_SECRET: "" });
@@ -97,5 +98,31 @@ describe("configuração", () => {
     expect(() =>
       carregarEnv({ ...base, NODE_ENV: "production", JWT_ACCESS_SECRET: "replace_with_long_random_secret_at_least_32_chars" }),
     ).toThrow(/exemplo/);
+  });
+});
+
+describe("criptografia das observações", () => {
+  const cifra = new Cifra("ab".repeat(32));
+
+  it("cifra com versão da chave e volta ao texto original", () => {
+    const c = cifra.cifrar("texto íntimo do usuário");
+    expect(c).toMatch(/^v1:/);
+    expect(c).not.toContain("íntimo");
+    expect(cifra.decifrar(c)).toBe("texto íntimo do usuário");
+    expect(cifra.cifrar("igual")).not.toBe(cifra.cifrar("igual"));
+  });
+
+  it("recusa texto adulterado ou chave errada", () => {
+    const c = cifra.cifrar("original");
+    const partes = c.split(":");
+    partes[3] = Buffer.from("adulterado").toString("base64");
+    expect(() => cifra.decifrar(partes.join(":"))).toThrow();
+    expect(() => new Cifra("cd".repeat(32)).decifrar(c)).toThrow();
+  });
+
+  it("exige chave de 64 caracteres hexadecimais, sem mostrar o valor no erro", () => {
+    expect(() => new Cifra("curta")).toThrow(/NOTES_ENCRYPTION_KEY/);
+    expect(() => carregarEnv({ DATABASE_URL: "postgresql://x", JWT_ACCESS_SECRET: "a".repeat(40) })).toThrow(/NOTES_ENCRYPTION_KEY/);
+    expect(() => carregarEnv({ DATABASE_URL: "postgresql://x", JWT_ACCESS_SECRET: "a".repeat(40), NOTES_ENCRYPTION_KEY: "zz-valor" })).not.toThrow(/zz-valor/);
   });
 });

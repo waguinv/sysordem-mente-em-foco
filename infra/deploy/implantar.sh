@@ -12,6 +12,19 @@ if grep -q 'troque-por-um-valor-gerado' "$dir/.env.producao"; then
   echo "O .env.producao ainda tem valores de exemplo."; exit 1
 fi
 
+# Chave das observações criptografadas: gerada só quando falta. Uma chave já existente nunca é trocada
+# (trocar deixaria ilegíveis as observações já guardadas).
+chave="$(grep -E '^NOTES_ENCRYPTION_KEY=' "$dir/.env.producao" | tail -1 | cut -d= -f2- || true)"
+if [ -z "$chave" ]; then
+  sed -i '/^NOTES_ENCRYPTION_KEY=/d' "$dir/.env.producao"
+  echo "NOTES_ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$dir/.env.producao"
+  echo "Chave de criptografia das observações criada. Guarde uma cópia do .env.producao fora do servidor."
+elif ! printf '%s' "$chave" | grep -qE '^[0-9a-fA-F]{64}$'; then
+  echo "NOTES_ENCRYPTION_KEY no .env.producao está em formato inválido (precisa de 64 caracteres hexadecimais). Nada foi alterado."
+  exit 1
+fi
+unset chave
+
 # O disco é compartilhado: encher o servidor derrubaria os outros sistemas também.
 livre_gb="$(df -BG --output=avail / | tail -1 | tr -dc '0-9')"
 if [ "$livre_gb" -lt "${DISCO_MINIMO_GB:-4}" ]; then

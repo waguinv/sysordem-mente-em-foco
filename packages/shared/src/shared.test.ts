@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   cadastroSchema,
+  dataLocalHoje,
+  editarCheckinSchema,
+  formatarData,
+  novoCheckinSchema,
+  somarDias,
   codigoCompleto,
   CONTATOS_AJUDA,
   deveOferecerAjuda,
@@ -128,5 +133,33 @@ describe("suporte", () => {
     });
     expect(ok.success).toBe(true);
     expect(eventoCentralSchema.safeParse({ schema: "outro" }).success).toBe(false);
+  });
+});
+
+describe("check-in", () => {
+  const base = { localDate: "2026-12-20", focusScore: 3, energyScore: 4, mood: "calm", sleepBand: "h7_8", execution: "partial" };
+
+  it("aceita check-in válido e transforma observação vazia em null", () => {
+    const r = novoCheckinSchema.parse({ ...base, notes: "   " });
+    expect(r.notes).toBeNull();
+  });
+
+  it("recusa nota fora de 1 a 5, data impossível e valores desconhecidos", () => {
+    expect(novoCheckinSchema.safeParse({ ...base, focusScore: 0 }).success).toBe(false);
+    expect(novoCheckinSchema.safeParse({ ...base, energyScore: 2.5 }).success).toBe(false);
+    expect(novoCheckinSchema.safeParse({ ...base, localDate: "2026-02-30" }).success).toBe(false);
+    expect(novoCheckinSchema.safeParse({ ...base, mood: "depressed" }).success).toBe(false);
+  });
+
+  it("edição precisa alterar algo", () => {
+    expect(editarCheckinSchema.safeParse({}).success).toBe(false);
+    expect(editarCheckinSchema.safeParse({ mood: "other" }).success).toBe(true);
+  });
+
+  it("calcula a data local no fuso da pessoa", () => {
+    // 01:30 UTC ainda é o dia anterior em São Paulo
+    expect(dataLocalHoje("America/Sao_Paulo", new Date("2026-12-21T01:30:00Z"))).toBe("2026-12-20");
+    expect(somarDias("2026-12-31", 1)).toBe("2027-01-01");
+    expect(formatarData("2026-12-20")).toBe("20/12/2026");
   });
 });

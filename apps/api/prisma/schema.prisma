@@ -27,6 +27,7 @@ model User {
   resetTokens    PasswordResetToken[]
   consents       Consent[]
   supportTickets SupportTicket[]
+  checkins       DailyCheckin[]
 
   @@map("users")
 }
@@ -133,6 +134,52 @@ model SupportTicket {
   @@index([userId])
   @@index([status, nextAttemptAt])
   @@map("support_tickets")
+}
+
+enum Mood {
+  calm
+  motivated
+  anxious
+  frustrated
+  discouraged
+  other
+}
+
+enum SleepBand {
+  lt5
+  h5_6
+  h7_8
+  gt8
+  unknown
+}
+
+enum Execution {
+  completed
+  partial
+  blocked
+  not_started
+}
+
+// Check-in diário: um por dia por usuário. Observação criptografada na aplicação (nunca em texto puro no banco).
+// Excluir apaga de verdade (sem cópia "apagada" guardada).
+model DailyCheckin {
+  id              String    @id @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  localDate       DateTime  @map("local_date") @db.Date
+  focusScore      Int       @map("focus_score") @db.SmallInt
+  energyScore     Int       @map("energy_score") @db.SmallInt
+  mood            Mood
+  sleepBand       SleepBand @map("sleep_band")
+  execution       Execution
+  notesEncrypted  String?   @map("notes_encrypted")
+  clientUpdatedAt DateTime? @map("client_updated_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, localDate])
+  @@map("daily_checkins")
 }
 
 // Eventos de auditoria: nunca texto do usuário, senha ou token.

@@ -8,11 +8,11 @@ Cada tela tem um **código fixo** no padrão `MEF-MOD-NN` (padrão SysOrdem). C�
 | MEF-AUT-01 | Login | MVP 1 |
 | MEF-AUT-02 | Cadastro (com confirmação de 18+) | MVP 1 |
 | MEF-AUT-03 | Recuperar senha | MVP 1 |
-| MEF-CON-01 | Consentimentos e preferências iniciais | MVP 1 |
+| MEF-CON-01 | Consentimentos (registros de bem-estar; aceitar e retirar) — `/consentimentos` | MVP 1 (feita) |
 | MEF-HOJ-01 | Hoje: check-in do dia, próxima ação e projeto principal | MVP 1 |
-| MEF-CHK-01 | Check-in: foco, disposição, emoção, sono, execução, nota opcional | MVP 1 |
-| MEF-HIS-01 | Histórico: calendário e lista | MVP 1 |
-| MEF-HIS-02 | Detalhe/edição de um check-in | MVP 1 |
+| MEF-CHK-01 | Check-in: foco, disposição, emoção, sono, execução, nota opcional — `/checkin` | MVP 1 (feita) |
+| MEF-HIS-01 | Histórico: lista (calendário depois) — `/historico` | MVP 1 (lista feita) |
+| MEF-HIS-02 | Detalhe/edição/exclusão de um check-in — `/historico/[id]` | MVP 1 (feita) |
 | MEF-PRO-01 | Projetos: lista | MVP 1 |
 | MEF-PRO-02 | Projeto: detalhe, tarefas e obstáculos | MVP 1 |
 | MEF-RET-01 | Retomada: protocolo guiado em passos | MVP 1 |

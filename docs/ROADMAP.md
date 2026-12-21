@@ -1,6 +1,6 @@
 # Roadmap de implantação
 
-**Fase atual: Fase 0 (não iniciada).** Acompanhe em `STATUS.md`.
+**Fase atual: Fase 1 — MVP 1 (em andamento).** Fase 0 concluída e no ar em 2026-12-20. Acompanhe em `STATUS.md`.
 
 O MVP foi dividido em duas entregas para colocar o essencial nas mãos de usuários reais mais cedo:
 - **MVP 1:** conta, consentimentos, check-in, histórico, projetos/tarefas, retomada, painel simples, lembrete local, exclusão de conta.

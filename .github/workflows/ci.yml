@@ -47,8 +47,12 @@ jobs:
           chmod 600 .env.producao
       - name: Primeira implantação
         run: sudo FRONTEND_DIR=/var/www/mef infra/deploy/implantar.sh
-      - name: Segunda implantação (com backup antes de migrar)
-        run: sudo FRONTEND_DIR=/var/www/mef infra/deploy/implantar.sh | tee saida.txt && grep -q "Backup:" saida.txt
+      - name: Segunda implantação (com backup antes de migrar, sem trocar a chave de criptografia)
+        run: |
+          antes="$(sudo grep '^NOTES_ENCRYPTION_KEY=' infra/deploy/.env.producao | sha256sum)"
+          sudo FRONTEND_DIR=/var/www/mef infra/deploy/implantar.sh | tee saida.txt && grep -q "Backup:" saida.txt
+          [ "$antes" = "$(sudo grep '^NOTES_ENCRYPTION_KEY=' infra/deploy/.env.producao | sha256sum)" ] || { echo "A chave foi trocada"; exit 1; }
+          [ "$(sudo grep -c '^NOTES_ENCRYPTION_KEY=' infra/deploy/.env.producao)" = 1 ]
       - name: Site no nginx
         run: |
           sudo apt-get install -y -qq nginx > /dev/null

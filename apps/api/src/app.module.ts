@@ -8,6 +8,9 @@ import { AuditService } from "./audit/audit.service.js";
 import { AuthController } from "./auth/auth.controller.js";
 import { AuthGuard } from "./auth/auth.guard.js";
 import { AuthService } from "./auth/auth.service.js";
+import { CheckinController, ConsentController } from "./checkin/checkin.controller.js";
+import { CheckinService } from "./checkin/checkin.service.js";
+import { ConsentService } from "./checkin/consent.service.js";
 import { EmailSender, EmailSenderDesligado } from "./auth/email.sender.js";
 import { ErrorFilter } from "./common/error.filter.js";
 import { ENV, type Env } from "./config/env.js";
@@ -39,7 +42,7 @@ export function criarAppModule(env: Env) {
         },
       ]),
     ],
-    controllers: [HealthController, AuthController, MeController, SupportController],
+    controllers: [HealthController, AuthController, MeController, SupportController, ConsentController, CheckinController],
     providers: [
       { provide: ENV, useValue: env },
       PrismaService,
@@ -47,6 +50,8 @@ export function criarAppModule(env: Env) {
       AuthService,
       AuthGuard,
       SupportService,
+      ConsentService,
+      CheckinService,
       { provide: EmailSender, useClass: EmailSenderDesligado },
       { provide: APP_GUARD, useClass: ThrottlerGuard },
       { provide: APP_FILTER, useClass: ErrorFilter },

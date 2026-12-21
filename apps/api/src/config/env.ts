@@ -14,6 +14,9 @@ const envSchema = z.object({
   ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
   APP_VERSION: z.string().default("dev"),
+  NOTES_ENCRYPTION_KEY: z
+    .string({ error: "NOTES_ENCRYPTION_KEY é obrigatória (gere com: openssl rand -hex 32)" })
+    .regex(/^[0-9a-f]{64}$/i, "NOTES_ENCRYPTION_KEY precisa de 64 caracteres hexadecimais (gere com: openssl rand -hex 32)"),
   SUPPORT_CENTRAL_URL: z.preprocess(vazioParaUndefined, z.url().optional()),
   SUPPORT_CENTRAL_SECRET: z.preprocess(vazioParaUndefined, z.string().min(32).optional()),
   SUPPORT_INSTANCE_ID: z.string().default("mef-dev"),

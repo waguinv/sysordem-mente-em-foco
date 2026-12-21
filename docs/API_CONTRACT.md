@@ -15,17 +15,18 @@ A documentação completa (OpenAPI/Swagger) será gerada a partir do código na 
 ## Consentimentos e perfil
 - `GET /me`
 - `PATCH /me`
-- `GET /me/consents`
-- `PUT /me/consents`
+- `GET /me/consents` (consentimentos de finalidade sensível ativos, com a versão do texto)
+- `PUT /me/consents` (`{purpose: "wellbeing_records", version, granted}`; aceitar de novo a mesma versão não duplica)
 - `GET /legal-documents/current` (versões atuais de termos e privacidade; público)
 - `DELETE /me` (exclusão com confirmação reforçada: senha atual)
 
 ## Check-ins
-- `POST /checkins` (aceita id gerado no celular)
+- `POST /checkins` (aceita id gerado no celular; exige consentimento `wellbeing_records`, senão 403 `consent_required`; envio com `clientUpdatedAt` mais antigo que o salvo não sobrescreve)
 - `GET /checkins?from=YYYY-MM-DD&to=YYYY-MM-DD&cursor=`
 - `GET /checkins/:id`
 - `PATCH /checkins/:id`
-- `DELETE /checkins/:id`
+- `DELETE /checkins/:id` (exclusão definitiva)
+- Check-in de outra pessoa responde 404, igual a um inexistente.
 - A resposta de criação/edição pode incluir `support_prompt: true` (ver `PROTOCOLO_DE_RISCO.md`).
 
 ## Projetos e tarefas

@@ -52,7 +52,8 @@ Ids gerados no celular (UUID) são aceitos nas entidades criadas offline (check-
 - execution enum (completed, partial, blocked, not_started)
 - notes_encrypted nullable (criptografado na aplicação; ver "Criptografia")
 - client_updated_at (horário da última edição no celular, para resolver conflito)
-- created_at, updated_at, deleted_at nullable
+- created_at, updated_at
+- Excluir apaga de verdade (sem cópia "apagada"); notas de 1 a 5 conferidas também no banco.
 - **Unique(user_id, local_date)**: um check-in por dia; um segundo envio do mesmo dia vira edição.
 
 ## Project

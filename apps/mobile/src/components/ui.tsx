@@ -103,7 +103,64 @@ export function Carregando({ texto = "Carregando…" }: { texto?: string }) {
   );
 }
 
+/** Escolha única entre opções (grupo de botões grandes, acessível como "radio"). */
+export function Opcoes<V extends string | number>({
+  rotulo,
+  opcoes,
+  valor,
+  onMudar,
+  erro,
+}: {
+  rotulo: string;
+  opcoes: readonly { valor: V; rotulo: string }[];
+  valor: V | null;
+  onMudar: (v: V) => void;
+  erro?: string;
+}) {
+  return (
+    <View style={estilos.campo} accessibilityRole="radiogroup" accessibilityLabel={rotulo}>
+      <Text style={estilos.rotulo}>{rotulo}</Text>
+      <View style={estilos.opcoes}>
+        {opcoes.map((o) => {
+          const marcado = o.valor === valor;
+          return (
+            <Pressable
+              key={String(o.valor)}
+              accessibilityRole="radio"
+              accessibilityLabel={`${rotulo}: ${o.rotulo}`}
+              accessibilityState={{ checked: marcado }}
+              onPress={() => onMudar(o.valor)}
+              style={({ pressed }) => [estilos.opcao, marcado && estilos.opcaoMarcada, pressed && estilos.pressionado]}
+            >
+              <Text style={[estilos.opcaoTexto, marcado && estilos.opcaoTextoMarcado]}>{o.rotulo}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {erro ? (
+        <Text accessibilityLiveRegion="polite" style={estilos.erroCampo}>
+          {erro}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
 const estilos = StyleSheet.create({
+  opcoes: { flexDirection: "row", flexWrap: "wrap", gap: espaco.sm },
+  opcao: {
+    minHeight: ALVO_TOQUE,
+    paddingHorizontal: espaco.md,
+    borderRadius: 24,
+    borderWidth: 1.5,
+    borderColor: cores.borda,
+    backgroundColor: cores.superficie,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  opcaoMarcada: { backgroundColor: cores.primaria, borderColor: cores.primaria },
+  opcaoTexto: { fontSize: fonte.normal, color: cores.texto },
+  opcaoTextoMarcado: { color: cores.primariaTexto, fontWeight: "600" },
   botao: {
     minHeight: ALVO_TOQUE + 4,
     borderRadius: 12,

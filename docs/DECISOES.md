@@ -31,6 +31,8 @@ Registro curto das decisões. Mudar uma decisão = nova linha explicando o porqu
 | 2026-12-19 | Cobrança no lançamento **pela loja** (Apple/Google); canal direto SysOrdem (Asaas pela Central) previsto para depois. A Central é o painel único de assinantes e receita nos dois casos. | Mais simples e confiável no início; o Brasil já permite pagamento fora da loja, mas taxas e regras precisam ser conferidas. |
 | 2026-12-19 | Validação das compras direto nas APIs oficiais das lojas, sem intermediário. | Evitar mais um operador de dados. |
 | 2026-12-19 | Cobrança nunca bloqueia exportar/excluir dados nem a tela "Ajuda agora". | Direitos do titular e segurança. |
+| 2026-12-20 | Excluir um check-in apaga de verdade, sem cópia "apagada" guardada. | Privacidade: o que a pessoa apaga some do banco (e dos backups em até 30 dias). |
+| 2026-12-20 | Observações criptografadas com AES-256-GCM e chave `NOTES_ENCRYPTION_KEY` no arquivo de segredos do servidor, gerada na primeira implantação e nunca trocada automaticamente. | Perder a chave = perder as observações: o dono guarda cópia do `.env.producao` fora do servidor. |
 
 ## Pendentes
 | Decisão | Até quando | Quem |

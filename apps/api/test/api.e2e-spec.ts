@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 
 import type { NestExpressApplication } from "@nestjs/platform-express";
+import pg from "pg";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -66,6 +67,7 @@ beforeAll(async () => {
     DATABASE_URL: URL_TESTE,
     JWT_ACCESS_SECRET: "segredo-jwt-de-teste-com-mais-de-32-caracteres",
     APP_VERSION: "teste123",
+    NOTES_ENCRYPTION_KEY: "1f".repeat(32),
     SUPPORT_CENTRAL_URL: urlCentral,
     SUPPORT_CENTRAL_SECRET: SEGREDO,
     SUPPORT_INSTANCE_ID: "mef-test",
@@ -254,5 +256,136 @@ describe("suporte com a Central SysOrdem", () => {
     const outro = await http.post("/api/v1/auth/register").send(cadastro("outro@exemplo.com")).expect(201);
     const lista = await http.get("/api/v1/support/tickets").set("Authorization", `Bearer ${outro.body.accessToken}`).expect(200);
     expect(lista.body).toEqual([]);
+  });
+});
+
+describe("check-in diário", () => {
+  const hoje = new Date().toISOString().slice(0, 10);
+  const ontem = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+  const base = { focusScore: 3, energyScore: 4, mood: "calm", sleepBand: "h7_8", execution: "partial" };
+  let token = "";
+  const auth = () => ({ Authorization: `Bearer ${token}` });
+  const aceitar = (t: string) =>
+    http.put("/api/v1/me/consents").set("Authorization", `Bearer ${t}`).send({ purpose: "wellbeing_records", version: "1", granted: true });
+
+  beforeAll(async () => {
+    const r = await http.post("/api/v1/auth/register").send(cadastro("chk@exemplo.com")).expect(201);
+    token = r.body.accessToken;
+  });
+
+  it("sem consentimento de registros de bem-estar, não aceita check-in", async () => {
+    const r = await http.post("/api/v1/checkins").set(auth()).send({ ...base, localDate: hoje }).expect(403);
+    expect(r.body.code).toBe("consent_required");
+  });
+
+  it("aceita o consentimento na versão do texto e não duplica", async () => {
+    await aceitar(token).expect(200);
+    const r = await aceitar(token).expect(200);
+    expect(r.body).toEqual([expect.objectContaining({ purpose: "wellbeing_records", version: "1" })]);
+    await http.put("/api/v1/me/consents").set(auth()).send({ purpose: "wellbeing_records", version: "9", granted: true }).expect(422);
+  });
+
+  it("cria, e um segundo envio do mesmo dia vira edição", async () => {
+    const a = await http.post("/api/v1/checkins").set(auth()).send({ ...base, localDate: hoje, notes: "Dia produtivo" }).expect(201);
+    expect(a.body).toMatchObject({ supportPrompt: false, checkin: { localDate: hoje, focusScore: 3, notes: "Dia produtivo" } });
+    const b = await http.post("/api/v1/checkins").set(auth()).send({ ...base, localDate: hoje, focusScore: 5 }).expect(201);
+    expect(b.body.checkin.id).toBe(a.body.checkin.id);
+    expect(b.body.checkin).toMatchObject({ focusScore: 5, notes: null });
+    const lista = await http.get(`/api/v1/checkins?from=${hoje}&to=${hoje}`).set(auth()).expect(200);
+    expect(lista.body).toHaveLength(1);
+  });
+
+  it("aceita id gerado no celular e reenviar o mesmo id não duplica", async () => {
+    const id = "9b1d3c5e-1111-4222-8333-444455556666";
+    await http.post("/api/v1/checkins").set(auth()).send({ ...base, id, localDate: ontem }).expect(201);
+    const r = await http.post("/api/v1/checkins").set(auth()).send({ ...base, id, localDate: ontem }).expect(201);
+    expect(r.body.checkin.id).toBe(id);
+    const lista = await http.get(`/api/v1/checkins?from=${ontem}&to=${ontem}`).set(auth()).expect(200);
+    expect(lista.body).toHaveLength(1);
+  });
+
+  it("envio atrasado (feito antes da última edição) não sobrescreve", async () => {
+    const dia = "2026-01-10";
+    await http.post("/api/v1/checkins").set(auth()).send({ ...base, localDate: dia, focusScore: 4, clientUpdatedAt: "2026-01-10T20:00:00Z" }).expect(201);
+    const r = await http.post("/api/v1/checkins").set(auth()).send({ ...base, localDate: dia, focusScore: 1, clientUpdatedAt: "2026-01-10T08:00:00Z" }).expect(201);
+    expect(r.body.checkin.focusScore).toBe(4);
+  });
+
+  it("valida os campos e recusa dia que ainda não chegou", async () => {
+    const r = await http.post("/api/v1/checkins").set(auth()).send({ ...base, localDate: hoje, focusScore: 7 }).expect(422);
+    expect(r.body.fields[0]).toMatchObject({ field: "focusScore" });
+    await http.post("/api/v1/checkins").set(auth()).send({ ...base, localDate: "2026-02-30" }).expect(422);
+    const futuro = await http.post("/api/v1/checkins").set(auth()).send({ ...base, localDate: "2099-01-01" }).expect(422);
+    expect(futuro.body.code).toBe("date_in_future");
+  });
+
+  it("observação fica criptografada no banco e nunca vai para a auditoria", async () => {
+    const texto = "Observacao secreta do teste";
+    const r = await http.post("/api/v1/checkins").set(auth()).send({ ...base, localDate: "2026-01-11", notes: texto }).expect(201);
+    const db = new pg.Client({ connectionString: URL_TESTE });
+    await db.connect();
+    try {
+      const linha = await db.query("SELECT notes_encrypted FROM daily_checkins WHERE id = $1", [r.body.checkin.id]);
+      expect(linha.rows[0].notes_encrypted).toMatch(/^v1:/);
+      expect(linha.rows[0].notes_encrypted).not.toContain("secreta");
+      const auditoria = await db.query("SELECT count(*)::int AS n FROM audit_events WHERE metadata::text ILIKE '%secreta%'");
+      expect(auditoria.rows[0].n).toBe(0);
+    } finally {
+      await db.end();
+    }
+  });
+
+  it("observação com sofrimento intenso salva normalmente e pede o cartão de ajuda, sem guardar o motivo", async () => {
+    const r = await http.post("/api/v1/checkins").set(auth()).send({ ...base, localDate: "2026-01-12", notes: "hoje eu quero morrer" }).expect(201);
+    expect(r.body.supportPrompt).toBe(true);
+    expect(r.body.checkin.notes).toBe("hoje eu quero morrer");
+    const db = new pg.Client({ connectionString: URL_TESTE });
+    await db.connect();
+    try {
+      const ev = await db.query("SELECT metadata FROM audit_events WHERE action = 'support_prompt_shown' ORDER BY created_at DESC LIMIT 1");
+      expect(ev.rows[0].metadata).toEqual({ origin: "free_text" });
+    } finally {
+      await db.end();
+    }
+  });
+
+  it("edita e exclui de verdade", async () => {
+    const c = await http.post("/api/v1/checkins").set(auth()).send({ ...base, localDate: "2026-01-13" }).expect(201);
+    const id = c.body.checkin.id as string;
+    const e = await http.patch(`/api/v1/checkins/${id}`).set(auth()).send({ mood: "motivated", notes: "melhorou" }).expect(200);
+    expect(e.body.checkin).toMatchObject({ mood: "motivated", notes: "melhorou", focusScore: 3 });
+    await http.delete(`/api/v1/checkins/${id}`).set(auth()).expect(204);
+    await http.get(`/api/v1/checkins/${id}`).set(auth()).expect(404);
+  });
+
+  it("uma pessoa não vê, edita, exclui nem sobrescreve o check-in de outra", async () => {
+    const c = await http.post("/api/v1/checkins").set(auth()).send({ ...base, localDate: "2026-01-14", notes: "meu" }).expect(201);
+    const id = c.body.checkin.id as string;
+    const outro = await http.post("/api/v1/auth/register").send(cadastro("chk-outro@exemplo.com")).expect(201);
+    const t2 = outro.body.accessToken as string;
+    await aceitar(t2).expect(200);
+    const h2 = { Authorization: `Bearer ${t2}` };
+    await http.get(`/api/v1/checkins/${id}`).set(h2).expect(404);
+    await http.patch(`/api/v1/checkins/${id}`).set(h2).send({ focusScore: 1 }).expect(404);
+    await http.delete(`/api/v1/checkins/${id}`).set(h2).expect(404);
+    await http.post("/api/v1/checkins").set(h2).send({ ...base, id, localDate: "2026-01-14" }).expect(409);
+    const lista = await http.get("/api/v1/checkins?from=2026-01-01&to=2026-01-31").set(h2).expect(200);
+    expect(lista.body).toEqual([]);
+    const meu = await http.get(`/api/v1/checkins/${id}`).set(auth()).expect(200);
+    expect(meu.body).toMatchObject({ notes: "meu", focusScore: 3 });
+  });
+
+  it("retirar o consentimento impede novos check-ins", async () => {
+    const outro = await http.post("/api/v1/auth/register").send(cadastro("chk-retira@exemplo.com")).expect(201);
+    const t = outro.body.accessToken as string;
+    await aceitar(t).expect(200);
+    const r = await http.put("/api/v1/me/consents").set("Authorization", `Bearer ${t}`).send({ purpose: "wellbeing_records", version: "1", granted: false }).expect(200);
+    expect(r.body).toEqual([]);
+    await http.post("/api/v1/checkins").set("Authorization", `Bearer ${t}`).send({ ...base, localDate: hoje }).expect(403);
+  });
+
+  it("sem login não acessa check-ins", async () => {
+    await http.get("/api/v1/checkins").expect(401);
+    await http.post("/api/v1/checkins").send({ ...base, localDate: hoje }).expect(401);
   });
 });

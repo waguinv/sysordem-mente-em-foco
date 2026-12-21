@@ -13,7 +13,11 @@ export type AcaoAuditoria =
   | "password_reset_requested"
   | "password_reset_completed"
   | "support_ticket_created"
-  | "support_event_applied";
+  | "support_event_applied"
+  | "consent_granted"
+  | "consent_revoked"
+  | "checkin_deleted"
+  | "support_prompt_shown";
 
 @Injectable()
 export class AuditService {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-20 — Check-in diário
+- Check-in do dia com foco, disposição, como se sentiu, sono, execução e observação opcional (guardada criptografada).
+- Consentimento específico para os registros de bem-estar, com opção de retirar.
+- Histórico com edição e exclusão definitiva; a tela Hoje mostra o check-in do dia.
+- Observação com sinal de sofrimento intenso mostra um cartão discreto com opções de ajuda (sem guardar o motivo).
+
 ## 2026-12-20 — No ar
 - App e API instalados em https://mentefoco.sysordemsaude.com.br, com HTTPS, atualização automática e backup diário.
 

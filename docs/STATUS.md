@@ -1,6 +1,6 @@
 # Status do projeto
 
-**Fase atual:** Fase 0 — Fundação (em andamento). Ver `ROADMAP.md`.
+**Fase atual:** Fase 1 — MVP 1 (em andamento; Fase 0 concluída e no ar). Ver `ROADMAP.md`.
 **Última atualização:** 2026-12-20
 
 ## Concluído
@@ -15,7 +15,16 @@
 - App: telas BOA-01, AUT-01/02/03, AJU-01 (offline), HOJ-01, SUP-01/02, ERR-01, selo de suporte em todas.
 - Docker Compose local (`infra/`), CI do GitHub (`.github/workflows/ci.yml`), migrações iniciais.
 
+## Fase 1 — feito em 2026-12-20
+- Check-in diário (MEF-CHK-01): foco, disposição, como se sentiu, sono, execução e observação opcional; um por dia (segundo envio vira edição); id do celular aceito sem duplicar; envio atrasado não sobrescreve edição mais nova.
+- Consentimento específico para registros de bem-estar (MEF-CON-01), versionado, com opção de retirar; sem ele a API recusa check-in.
+- Histórico em lista (MEF-HIS-01) e detalhe com edição e exclusão definitiva (MEF-HIS-02); tela Hoje mostra o check-in do dia.
+- Observações criptografadas (AES-256-GCM); chave gerada na implantação se faltar, nunca trocada sozinha.
+- Protocolo de risco: observação com expressão da lista salva normalmente e mostra o cartão "Parece que hoje está pesado"; auditoria só registra que o cartão apareceu (`origin: free_text`), sem texto.
+
 ## Verificado
+- Check-in (2026-12-20): 18 testes no pacote compartilhado, 15 unitários e 27 de integração na API (incluindo isolamento entre pessoas, consentimento, criptografia no banco, auditoria sem texto, cartão de ajuda), 13 no app. Quebradas de propósito: a regra de isolamento (1 teste falhou) e a exigência de consentimento (2 falharam); restauradas, tudo passou. Geração da chave ensaiada (cria quando falta, mantém quando existe, recusa formato inválido).
+- Fluxo completo aberto no navegador em tamanho de celular, com API e banco locais: cadastro → consentimento → check-in → cartão de ajuda → histórico → edição → exclusão. No banco a observação ficou cifrada (`v1:`).
 - **No ar desde 2026-12-20** em https://mentefoco.sysordemsaude.com.br (servidor compartilhado, porta local 8031). Conferido de fora: HTTPS com certificado, HTTP redireciona para HTTPS, `/versao.json` publicado, API com banco saudável, `/me` exige login, documentação da API fechada, cabeçalhos de segurança; teste final no servidor "Tudo certo."; atualização automática ligada (timer a cada 10 minutos); backup diário às 3h agendado e um backup manual feito com sucesso.
 - Versão web aberta no navegador em tamanho de celular: tela inicial, aviso "App atualizado" e tela Ajuda agora funcionando.
 - Implantação (2026-12-20): imagens da API e da versão web compilam; ensaio completo no CI num Linux limpo (banco, migrações, backup na segunda implantação, API, nginx, cabeçalhos de segurança, versao.json, portas fechadas) passou.
@@ -30,7 +39,10 @@
 
 ## NÃO verificado
 - O Prisma não tem migração de descida: o ciclo conferido é apagar o banco de testes e aplicar tudo de novo (feito a cada execução do CI).
-- App não foi aberto num celular de verdade nem nos apps das lojas; cadastro e login no ar não foram testados (não criei conta em produção).
+- App não foi aberto num celular de verdade nem nos apps das lojas; cadastro, login e check-in **no ar** não foram testados (não criei conta em produção).
+- Check-in offline (fila no celular e `POST /sync`) ainda não existe: sem internet, o check-in mostra erro e pede para tentar de novo.
+- Histórico em calendário e painel de tendências ainda não existem.
+- Lista de expressões do protocolo de risco e texto do consentimento continuam RASCUNHO (revisão profissional e jurídica pendentes).
 - Envio de e-mail de recuperação de senha não existe (sem provedor); o pedido é registrado sem envio.
 - Contrato com a Central: `tenant` do chamado usa o próprio usuário (venda direta) — alinhar com a Central.
 - Integração com a Central no ar: `SUPPORT_CENTRAL_URL` e `SUPPORT_CENTRAL_SECRET` ainda vazios no servidor; chamados ficam na fila até configurar.
@@ -43,7 +55,7 @@
 - O contrato `sysordem.product.admin/v1` foi lido só pelo resumo da Central; as rotas exatas precisam ser conferidas no contrato oficial antes de implementar. O contrato de suporte (`CENTRAL_CONTRACT.md` do sysordem-mobile) também não foi lido na íntegra.
 
 ## Próximo passo
-Conferir que a atualização automática implanta sozinha o próximo commit; depois seguir a Fase 0/1 do `ROADMAP.md` (provedor de e-mail, sessão na web, integração com a Central).
+Fase 1: check-in offline (fila no celular + `POST /sync`), depois projetos, tarefas e retomada; painel de 7 dias. Pendências paralelas: provedor de e-mail, sessão na web ao recarregar, integração com a Central.
 
 ## Pendências do dono
 Ver `DECISOES.md`, seção "Pendentes".

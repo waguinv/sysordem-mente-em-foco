@@ -11,7 +11,7 @@ interface EstadoAuth {
   cadastrar: (dados: CadastroEntrada) => Promise<void>;
   sair: () => Promise<void>;
   /** Chamada autenticada; renova a sessão uma vez se o token de acesso expirou. */
-  chamar: <T>(caminho: string, opcoes?: { method?: "GET" | "POST"; body?: unknown }) => Promise<T>;
+  chamar: <T>(caminho: string, opcoes?: { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown }) => Promise<T>;
 }
 
 const AuthContext = createContext<EstadoAuth | null>(null);
@@ -98,7 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const chamar = useCallback(
-    async <T,>(caminho: string, opcoes: { method?: "GET" | "POST"; body?: unknown } = {}): Promise<T> => {
+    async <T,>(caminho: string, opcoes: { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown } = {}): Promise<T> => {
       try {
         return await chamarApi<T>(caminho, { ...opcoes, token: acesso.current });
       } catch (e) {
