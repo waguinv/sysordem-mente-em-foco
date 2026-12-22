@@ -38,6 +38,7 @@
 - Instalador de teste para Android gerado pelo GitHub (`.github/workflows/android-teste.yml`), com roteiro em `TESTE_NO_ANDROID.md`.
 
 ## Verificado
+- Abrir o app sem internet (2026-12-22, `c174c67`): 54 testes do app; quatro regras quebradas de propósito foram acusadas. No Android 14 simulado, com API e banco próprios: conta criada, lembrete recebido, app fechado e aberto em modo avião com a conta aberta, check-in guardado e enviado sozinho ao banco quando a internet voltou.
 - No ar em 2026-12-22, conferido pelo `/versao.json`: lembrete diário (`b89b209`).
 - Instalador Android `030ae08` (2026-12-22): compilado no GitHub, íntegro, apontando para o servidor de produção, sem cópia automática (`allowBackup` desligado) e sem permissão de arquivos; no Android 14 simulado o app abriu, mostrou a tela inicial e continuou aberto.
 - No ar em 2026-12-22, conferido pelo `/versao.json`: exclusão de conta e página `/excluir-conta` (`cf54c98`).
@@ -68,8 +69,8 @@
 - Os documentos foram revisados entre si para não se contradizerem (README, prompt mestre, arquitetura, roadmap, PRD, mapa de telas, dados, API, IA, n8n).
 
 ## NÃO verificado
-- **App aberto sem internet:** pelo código, quem abre o app já sem conexão cai na tela de entrada, porque a sessão só é restaurada falando com o servidor; o check-in offline só funciona se o app já estava aberto. A corrigir para cumprir o critério "check-in, inclusive offline".
-- **O lembrete nunca tocou num celular de verdade** (Android ou iPhone): permissão, horário e aparência do aviso precisam ser vistos num aparelho com o app instalado.
+- Abrir o app sem internet foi conferido só no Android simulado; falta num celular de verdade.
+- **O lembrete tocou só no Android simulado** (2 min depois do horário marcado); falta um celular de verdade, Android e iPhone.
 - O ícone do app e o do aviso ainda são o modelo padrão do Expo; falta a arte do Mente em Foco.
 - Exclusão de conta não testada em celular de verdade nem com conta em produção. Quem esqueceu a senha ainda não consegue excluir sozinho: depende do provedor de e-mail.
 - Agendamento da cópia diária no servidor: informado como ok pelo dono em 2026-12-22 (não conferido por mim). Sem ele, cópias antigas não são descartadas e o prazo de 30 dias da exclusão não vale.
@@ -94,7 +95,7 @@
 - O contrato `sysordem.product.admin/v1` foi lido só pelo resumo da Central; as rotas exatas precisam ser conferidas no contrato oficial antes de implementar. O contrato de suporte (`CENTRAL_CONTRACT.md` do sysordem-mobile) também não foi lido na íntegra.
 
 ## Próximo passo
-Fase 1: o dono segue o roteiro de `TESTE_NO_ANDROID.md` no celular; em paralelo, manter a conta aberta ao abrir o app sem internet. Pendências paralelas: provedor de e-mail, sessão na web ao recarregar, integração com a Central.
+Fase 1: o dono segue o roteiro de `TESTE_NO_ANDROID.md` no celular; em paralelo, a recuperação de senha por e-mail (em andamento). Pendências paralelas: provedor de e-mail, sessão na web ao recarregar, integração com a Central.
 
 ## Pendências do dono
 Ver `DECISOES.md`, seção "Pendentes".
