@@ -35,8 +35,11 @@
 - Painel de 7 dias (MEF-PAI-01): foco e disposição por dia, médias, contagens, tarefas concluídas, retomadas e o que travou.
 - Configurações (MEF-CFG-01) e exclusão de conta (MEF-CFG-02), no app e na página pública `/excluir-conta`: senha + confirmação, desativação na hora em todos os aparelhos, dados apagados de vez 7 dias depois.
 - Lembrete diário de check-in (em MEF-CFG-01), só no app do celular: horário, dias, aviso neutro, pula o dia já feito, para após 14 dias sem abrir o app, some ao sair ou excluir a conta.
+- Instalador de teste para Android gerado pelo GitHub (`.github/workflows/android-teste.yml`), com roteiro em `TESTE_NO_ANDROID.md`.
 
 ## Verificado
+- No ar em 2026-12-22, conferido pelo `/versao.json`: lembrete diário (`b89b209`).
+- Instalador Android `030ae08` (2026-12-22): compilado no GitHub, íntegro, apontando para o servidor de produção, sem cópia automática (`allowBackup` desligado) e sem permissão de arquivos; no Android 14 simulado o app abriu, mostrou a tela inicial e continuou aberto.
 - No ar em 2026-12-22, conferido pelo `/versao.json`: exclusão de conta e página `/excluir-conta` (`cf54c98`).
 - Lembrete (2026-12-22): 46 testes no app (9 novos, com as notificações do aparelho simuladas), tipos e lint ok. Quebradas de propósito: dono do lembrete, permissão, dia já feito, texto neutro e limpeza dos avisos antigos; 6 testes falharam; restauradas. Pacote do Android montado sem erro. No navegador em tamanho de celular, Configurações explica que o lembrete só existe no celular.
 - No ar em 2026-12-22, conferido pelo `/versao.json`: painel de 7 dias (`fc8e218`).
@@ -65,6 +68,7 @@
 - Os documentos foram revisados entre si para não se contradizerem (README, prompt mestre, arquitetura, roadmap, PRD, mapa de telas, dados, API, IA, n8n).
 
 ## NÃO verificado
+- **App aberto sem internet:** pelo código, quem abre o app já sem conexão cai na tela de entrada, porque a sessão só é restaurada falando com o servidor; o check-in offline só funciona se o app já estava aberto. A corrigir para cumprir o critério "check-in, inclusive offline".
 - **O lembrete nunca tocou num celular de verdade** (Android ou iPhone): permissão, horário e aparência do aviso precisam ser vistos num aparelho com o app instalado.
 - O ícone do app e o do aviso ainda são o modelo padrão do Expo; falta a arte do Mente em Foco.
 - Exclusão de conta não testada em celular de verdade nem com conta em produção. Quem esqueceu a senha ainda não consegue excluir sozinho: depende do provedor de e-mail.
@@ -90,7 +94,7 @@
 - O contrato `sysordem.product.admin/v1` foi lido só pelo resumo da Central; as rotas exatas precisam ser conferidas no contrato oficial antes de implementar. O contrato de suporte (`CENTRAL_CONTRACT.md` do sysordem-mobile) também não foi lido na íntegra.
 
 ## Próximo passo
-Fase 1: instalar o app num celular de verdade (versão de teste) e conferir os critérios de aceite do MVP 1 no `ROADMAP.md`, incluindo o lembrete. Pendências paralelas: provedor de e-mail, sessão na web ao recarregar, integração com a Central.
+Fase 1: o dono segue o roteiro de `TESTE_NO_ANDROID.md` no celular; em paralelo, manter a conta aberta ao abrir o app sem internet. Pendências paralelas: provedor de e-mail, sessão na web ao recarregar, integração com a Central.
 
 ## Pendências do dono
 Ver `DECISOES.md`, seção "Pendentes".

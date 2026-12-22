@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22 — Versão de teste para Android
+- O GitHub gera o instalador (APK) e confere se ele abre num Android simulado.
+- O app não entra na cópia automática do Android e não pede acesso a arquivos.
+
 ## 2026-12-22 — Lembrete diário de check-in
 - Em Configurações, no app do celular: horário e dias (todos ou segunda a sexta).
 - O aviso não aparece no dia em que o check-in já foi feito, e para sozinho depois de 14 dias sem abrir o app.

@@ -14,3 +14,6 @@ generated/
 android/
 ios/
 .claude/settings.local.json
+
+# instaladores de teste baixados do GitHub
+instaladores/

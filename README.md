@@ -26,6 +26,7 @@ Ajudar o usuário a registrar seu dia, acompanhar padrões ao longo do tempo, re
   - `docs/STATUS.md`: onde o projeto está (verificado × não verificado)
   - `docs/DECISOES.md`: decisões tomadas e pendentes
   - `docs/PROTOCOLO_DE_RISCO.md`: o que o app faz em sofrimento intenso (rascunho a validar)
+  - `docs/TESTE_NO_ANDROID.md`: gerar e instalar a versão de teste no celular, com roteiro de conferência
   - `docs/INTEGRACAO_CENTRAL.md`: gestão pela Central SysOrdem (suporte, empresas, planos, cobrança, acesso)
 - `CHANGELOG.md`: histórico de mudanças
 - `.claude/agents/`: agentes especializados para Claude Code
