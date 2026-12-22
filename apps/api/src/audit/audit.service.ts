@@ -17,6 +17,8 @@ export type AcaoAuditoria =
   | "consent_granted"
   | "consent_revoked"
   | "checkin_deleted"
+  | "project_deleted"
+  | "task_deleted"
   | "support_prompt_shown";
 
 @Injectable()

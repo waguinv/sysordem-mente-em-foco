@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   cadastroSchema,
   dataLocalHoje,
+  lerDataBr,
+  ordenarTarefas,
+  proximaTarefa,
   editarCheckinSchema,
   formatarData,
   novoCheckinSchema,
@@ -161,5 +164,42 @@ describe("check-in", () => {
     expect(dataLocalHoje("America/Sao_Paulo", new Date("2026-12-21T01:30:00Z"))).toBe("2026-12-20");
     expect(somarDias("2026-12-31", 1)).toBe("2027-01-01");
     expect(formatarData("2026-12-20")).toBe("20/12/2026");
+  });
+});
+
+describe("projetos e tarefas", () => {
+  const t = (id: string, extra: Partial<Parameters<typeof ordenarTarefas>[0][number]> = {}) => ({
+    id,
+    status: "todo" as const,
+    priority: "medium" as const,
+    dueDate: null,
+    createdAt: "2026-12-01T00:00:00Z",
+    ...extra,
+  });
+
+  it("ordena por andamento, prioridade, prazo e a mais antiga", () => {
+    const lista = [
+      t("feita", { status: "done", priority: "high" }),
+      t("travada", { status: "blocked", priority: "high" }),
+      t("sem-prazo"),
+      t("nova", { createdAt: "2026-12-05T00:00:00Z" }),
+      t("com-prazo", { dueDate: "2026-12-30" }),
+      t("alta", { priority: "high" }),
+      t("fazendo", { status: "doing", priority: "low" }),
+    ];
+    expect(ordenarTarefas(lista).map((x) => x.id)).toEqual(["fazendo", "alta", "com-prazo", "sem-prazo", "nova", "travada", "feita"]);
+    expect(proximaTarefa(lista)?.id).toBe("fazendo");
+  });
+
+  it("não sugere tarefa concluída", () => {
+    expect(proximaTarefa([t("a", { status: "done" })])).toBeNull();
+    expect(proximaTarefa([])).toBeNull();
+  });
+
+  it("lê data brasileira e recusa a que não existe", () => {
+    expect(lerDataBr("5/1/2027")).toBe("2027-01-05");
+    expect(lerDataBr("31/12/2026")).toBe("2026-12-31");
+    expect(lerDataBr("30/02/2026")).toBeNull();
+    expect(lerDataBr("2026-12-31")).toBeNull();
   });
 });

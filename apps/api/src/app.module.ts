@@ -18,6 +18,8 @@ import { ENV, type Env } from "./config/env.js";
 import { HealthController } from "./health/health.controller.js";
 import { MeController } from "./me/me.controller.js";
 import { PrismaService } from "./prisma/prisma.service.js";
+import { ProjectsController, TasksController } from "./projects/projects.controller.js";
+import { ProjectsService } from "./projects/projects.service.js";
 import { SupportController } from "./support/support.controller.js";
 import { SupportService } from "./support/support.service.js";
 
@@ -43,7 +45,7 @@ export function criarAppModule(env: Env) {
         },
       ]),
     ],
-    controllers: [HealthController, AuthController, MeController, SupportController, ConsentController, CheckinController, SyncController],
+    controllers: [HealthController, AuthController, MeController, SupportController, ConsentController, CheckinController, SyncController, ProjectsController, TasksController],
     providers: [
       { provide: ENV, useValue: env },
       PrismaService,
@@ -53,6 +55,7 @@ export function criarAppModule(env: Env) {
       SupportService,
       ConsentService,
       CheckinService,
+      ProjectsService,
       { provide: EmailSender, useClass: EmailSenderDesligado },
       { provide: APP_GUARD, useClass: ThrottlerGuard },
       { provide: APP_FILTER, useClass: ErrorFilter },

@@ -29,7 +29,7 @@ Botões: "Ligar 188", "Ligar 192" (abrem o discador do celular; o app não liga 
 **Verificação periódica:** conferir números e endereços a cada nova versão publicada e registrar a data no `CHANGELOG.md`.
 
 ## Quando o app oferece a ajuda sem o usuário pedir
-1. **Texto livre do usuário** (observações do check-in, descrição de obstáculo): o backend aplica uma verificação de **palavras e expressões** de sofrimento intenso (lista versionada em `packages/shared`, revisada pelo profissional). Se houver correspondência, a resposta da API inclui `support_prompt: true` e o app mostra um cartão discreto: "Parece que hoje está pesado. Se quiser, veja opções de ajuda." com link para `MEF-AJU-01`.
+1. **Texto livre do usuário** (observações do check-in, nomes de projetos e tarefas, próxima ação, descrição de obstáculo): o backend aplica uma verificação de **palavras e expressões** de sofrimento intenso (lista versionada em `packages/shared`, revisada pelo profissional). Se houver correspondência, a resposta da API inclui `support_prompt: true` e o app mostra um cartão discreto: "Parece que hoje está pesado. Se quiser, veja opções de ajuda." com link para `MEF-AJU-01`.
    - O registro é salvo normalmente. Nada é bloqueado.
    - **Não** se guarda o motivo nem a palavra encontrada; não se cria marcação de risco no perfil.
 2. **Resposta da IA** com `needs_human_support: true`: a sugestão da IA **não é mostrada**. No lugar dela aparece o mesmo cartão de ajuda.

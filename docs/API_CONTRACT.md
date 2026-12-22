@@ -30,13 +30,16 @@ A documentação completa (OpenAPI/Swagger) será gerada a partir do código na 
 - A resposta de criação/edição pode incluir `support_prompt: true` (ver `PROTOCOLO_DE_RISCO.md`).
 
 ## Projetos e tarefas
-- `GET|POST /projects`
-- `GET|PATCH|DELETE /projects/:id`
+- `GET|POST /projects` (a lista traz `openTasks`, `doneTasks` e `nextTask`, a tarefa sugerida para agora; o primeiro projeto nasce principal)
+- `GET|PATCH|DELETE /projects/:id` (`isPrimary: true` só em projeto em andamento, senão 422 `primary_must_be_active`; excluir apaga também as tarefas)
 - `GET|POST /projects/:id/tasks`
-- `PATCH|DELETE /tasks/:id`
-- `POST /tasks/:id/complete`
-- `GET|POST /tasks/:id/obstacles`
-- `PATCH /obstacles/:id` (marcar resolvido, próximo passo)
+- `GET|PATCH|DELETE /tasks/:id`
+- `POST /tasks/:id/complete` (repetir não muda a data da conclusão)
+- Criar aceita id gerado no aparelho; reenviar o mesmo id não duplica. Item de outra pessoa responde 404.
+- Criar e editar devolvem `supportPrompt`, como no check-in.
+- Não exige o consentimento `wellbeing_records` (não são registros de bem-estar).
+- `GET|POST /tasks/:id/obstacles` (ainda não feito)
+- `PATCH /obstacles/:id` (marcar resolvido, próximo passo; ainda não feito)
 
 ## Sincronização offline
 - `POST /sync` — recebe `{items: [{entity: "checkin", op: "upsert"|"delete", id, clientUpdatedAt, data}]}` (até 50 por vez), aplica cada um de forma idempotente e devolve `{results: [{id, status, code?, checkin?}]}` com `applied`, `conflict_server_newer` ou `rejected` (ex.: `consent_required`, `date_in_future`, `checkin_id_conflict`). Um item recusado não impede os outros. Não repete o cartão de ajuda (o aparelho já mostrou na hora do registro).

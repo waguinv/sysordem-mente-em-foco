@@ -35,6 +35,8 @@ Registro curto das decisões. Mudar uma decisão = nova linha explicando o porqu
 | 2026-12-20 | Observações criptografadas com AES-256-GCM e chave `NOTES_ENCRYPTION_KEY` no arquivo de segredos do servidor, gerada na primeira implantação e nunca trocada automaticamente. | Perder a chave = perder as observações: o dono guarda cópia do `.env.producao` fora do servidor. |
 | 2026-12-21 | Sem internet, o protocolo de risco roda no próprio aparelho (mesma lista do servidor) para mostrar o cartão de ajuda na hora; a sincronização não repete o cartão. | A ajuda não pode depender de internet. |
 | 2026-12-21 | Na web, a fila de check-ins fica só na memória da aba. | Mesmo critério do token: nada sensível em armazenamento comum do navegador. |
+| 2026-12-22 | "Próxima ação" escolhida por regra simples (em andamento, depois prioridade, prazo e a mais antiga), sem IA. | Previsível, gratuita e funciona sem IA. |
+| 2026-12-22 | Projetos e tarefas não exigem o consentimento de bem-estar, e os nomes ficam sem criptografia própria no banco (só observações e obstáculos são cifrados). | São organização pessoal, não registro de saúde; segue o modelo de dados. A rever na revisão jurídica. |
 
 ## Pendentes
 | Decisão | Até quando | Quem |

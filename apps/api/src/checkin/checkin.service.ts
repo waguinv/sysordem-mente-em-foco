@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 
 import {
   dataLocalHoje,
-  deveOferecerAjuda,
   somarDias,
   type CheckinResposta,
   type CheckinSalvoResposta,
@@ -15,7 +14,9 @@ import {
 import { HttpException, HttpStatus, Inject, Injectable } from "@nestjs/common";
 
 import { AuditService } from "../audit/audit.service.js";
+import { oferecerAjuda } from "../common/ajuda.js";
 import { erroApi } from "../common/error.filter.js";
+import { usuarioAtivo } from "../common/usuario-ativo.js";
 import { ENV, type Env } from "../config/env.js";
 import type { DailyCheckin } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
@@ -48,10 +49,10 @@ export class CheckinService {
    * O dono vem sempre do token. Um id que pertence a outra pessoa é recusado sem revelar nada sobre ele.
    */
   async salvar(userId: string, dados: NovoCheckinEntrada): Promise<CheckinSalvoResposta> {
-    const usuario = await this.usuarioAtivo(userId);
+    const usuario = await usuarioAtivo(this.prisma, userId);
     await this.exigirConsentimento(userId);
     const r = await this.aplicar(userId, usuario.timezone, dados);
-    return { checkin: r.checkin, supportPrompt: r.conflito ? false : await this.oferecerAjuda(userId, dados.notes) };
+    return { checkin: r.checkin, supportPrompt: r.conflito ? false : await oferecerAjuda(this.audit, userId, dados.notes) };
   }
 
   /**
@@ -60,7 +61,7 @@ export class CheckinService {
    * O cartão de ajuda já foi oferecido no aparelho na hora do registro, então aqui não se repete.
    */
   async sincronizar(userId: string, itens: ItemSync[]): Promise<ResultadoSync[]> {
-    const usuario = await this.usuarioAtivo(userId);
+    const usuario = await usuarioAtivo(this.prisma, userId);
     const consentiu = await this.consentimentos.temAtivo(userId, "wellbeing_records");
     const resultados: ResultadoSync[] = [];
     for (const item of itens) {
@@ -126,7 +127,7 @@ export class CheckinService {
   }
 
   async listar(userId: string, filtro: FiltroCheckins): Promise<CheckinResposta[]> {
-    const usuario = await this.usuarioAtivo(userId);
+    const usuario = await usuarioAtivo(this.prisma, userId);
     const ate = filtro.to ?? somarDias(dataLocalHoje(usuario.timezone), 1);
     const de = filtro.from ?? somarDias(ate, -30);
     if (somarDias(de, MAX_DIAS_HISTORICO) < ate) {
@@ -140,12 +141,12 @@ export class CheckinService {
   }
 
   async obter(userId: string, id: string): Promise<CheckinResposta> {
-    await this.usuarioAtivo(userId);
+    await usuarioAtivo(this.prisma, userId);
     return this.paraResposta(await this.doUsuario(userId, id));
   }
 
   async editar(userId: string, id: string, dados: EditarCheckinEntrada): Promise<CheckinSalvoResposta> {
-    await this.usuarioAtivo(userId);
+    await usuarioAtivo(this.prisma, userId);
     await this.exigirConsentimento(userId);
     const atual = await this.doUsuario(userId, id);
     const clientUpdatedAt = dados.clientUpdatedAt ? new Date(dados.clientUpdatedAt) : undefined;
@@ -164,12 +165,12 @@ export class CheckinService {
         ...(clientUpdatedAt ? { clientUpdatedAt } : {}),
       },
     });
-    return { checkin: this.paraResposta(salvo), supportPrompt: await this.oferecerAjuda(userId, dados.notes) };
+    return { checkin: this.paraResposta(salvo), supportPrompt: await oferecerAjuda(this.audit, userId, dados.notes) };
   }
 
   /** Exclusão definitiva: o registro some do banco (não fica cópia "apagada"). */
   async excluir(userId: string, id: string): Promise<void> {
-    await this.usuarioAtivo(userId);
+    await usuarioAtivo(this.prisma, userId);
     const atual = await this.doUsuario(userId, id);
     await this.prisma.dailyCheckin.delete({ where: { id: atual.id } });
     await this.audit.registrar("checkin_deleted", { userId, resourceType: "daily_checkin", resourceId: atual.id });
@@ -182,23 +183,10 @@ export class CheckinService {
     return c;
   }
 
-  private async usuarioAtivo(userId: string) {
-    const u = await this.prisma.user.findUnique({ where: { id: userId }, select: { timezone: true, deletionRequestedAt: true } });
-    if (!u || u.deletionRequestedAt) throw erroApi(HttpStatus.UNAUTHORIZED, "session_expired", "Sua sessão expirou. Entre de novo.");
-    return u;
-  }
-
   private async exigirConsentimento(userId: string): Promise<void> {
     if (!(await this.consentimentos.temAtivo(userId, "wellbeing_records"))) {
       throw erroApi(HttpStatus.FORBIDDEN, "consent_required", "Para registrar check-ins, aceite o uso dos seus registros de bem-estar.");
     }
-  }
-
-  /** Protocolo de risco: só oferece a tela de ajuda. Não guarda o motivo nem o texto; audita apenas que o cartão apareceu. */
-  private async oferecerAjuda(userId: string, texto: string | null | undefined): Promise<boolean> {
-    if (!deveOferecerAjuda(texto)) return false;
-    await this.audit.registrar("support_prompt_shown", { userId, metadata: { origin: "free_text" } });
-    return true;
   }
 
   private paraResposta(c: DailyCheckin): CheckinResposta {

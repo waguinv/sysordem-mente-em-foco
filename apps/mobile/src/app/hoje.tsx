@@ -2,6 +2,7 @@ import { ROTULO_EXECUCAO, ROTULO_HUMOR, type CheckinResposta } from "@mef/shared
 import { Redirect, router } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 
+import { ProximaAcao } from "../components/proxima-acao";
 import { useFila } from "../components/sincronizar-fila";
 import { Tela } from "../components/tela";
 import { Botao, Carregando, Mensagem, Paragrafo, Titulo } from "../components/ui";
@@ -9,7 +10,7 @@ import { ErroApi, mensagemDeErro } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { checkinDoDia, hojeDe, resumoNotas } from "../lib/checkins";
 
-/** MEF-HOJ-01 — Hoje: check-in do dia e atalhos. */
+/** MEF-HOJ-01 — Hoje: check-in do dia, próxima ação do projeto principal e atalhos. */
 export default function Hoje() {
   const { carregando, usuario, sair, chamar } = useAuth();
   const [doDia, setDoDia] = useState<CheckinResposta | null | undefined>(undefined);
@@ -73,6 +74,8 @@ export default function Hoje() {
           <Botao titulo="Fazer o check-in de hoje" onPress={() => router.push("/checkin")} />
         </>
       )}
+      <ProximaAcao />
+      <Botao titulo="Projetos" variante="secundaria" onPress={() => router.push("/projetos")} />
       <Botao titulo="Histórico" variante="secundaria" onPress={() => router.push("/historico")} />
       <Botao titulo="Meus consentimentos" variante="texto" onPress={() => router.push("/consentimentos")} />
       <Paragrafo suave>Teve algum problema com o app? Fale com o suporte.</Paragrafo>

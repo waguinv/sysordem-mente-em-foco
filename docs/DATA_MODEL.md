@@ -59,23 +59,22 @@ Ids gerados no celular (UUID) são aceitos nas entidades criadas offline (check-
 ## Project
 - id UUID
 - user_id FK
-- title
+- title (até 120 caracteres)
 - status (active, paused, completed, archived)
-- is_primary boolean (no máximo um por usuário)
+- is_primary boolean (no máximo um por usuário e só em andamento; garantido também no banco)
 - created_at, updated_at
 
 ## Task
 - id UUID (pode vir do celular)
 - project_id FK
-- user_id FK (deve ser o mesmo dono do projeto; conferido no servidor)
-- title
+- user_id FK (deve ser o mesmo dono do projeto; conferido no servidor e no banco, pela ligação `project_id + user_id`)
+- title (até 120 caracteres)
 - status (todo, doing, blocked, done)
-- due_at nullable
+- due_date nullable (só o dia, sem hora)
 - priority (low, medium, high)
-- next_action nullable
-- resume_at nullable (horário de retomada agendado)
-- client_updated_at
-- created_at, updated_at, completed_at
+- next_action nullable (até 200 caracteres)
+- created_at, updated_at, completed_at (preenchido só quando concluída)
+- Ainda não criados: `resume_at` (horário de retomada) entra com o protocolo de retomada; `client_updated_at` entra quando houver tarefas sem internet.
 
 ## Obstacle
 - id UUID (pode vir do celular)

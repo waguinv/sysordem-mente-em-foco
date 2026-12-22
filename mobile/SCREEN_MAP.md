@@ -13,8 +13,9 @@ Cada tela tem um **código fixo** no padrão `MEF-MOD-NN` (padrão SysOrdem). C�
 | MEF-CHK-01 | Check-in: foco, disposição, emoção, sono, execução, nota opcional — `/checkin` | MVP 1 (feita) |
 | MEF-HIS-01 | Histórico: lista (calendário depois) — `/historico` | MVP 1 (lista feita) |
 | MEF-HIS-02 | Detalhe/edição/exclusão de um check-in — `/historico/[id]` | MVP 1 (feita) |
-| MEF-PRO-01 | Projetos: lista | MVP 1 |
-| MEF-PRO-02 | Projeto: detalhe, tarefas e obstáculos | MVP 1 |
+| MEF-PRO-01 | Projetos: lista e criação — `/projetos` | MVP 1 (feita) |
+| MEF-PRO-02 | Projeto: detalhe e tarefas (obstáculos depois) — `/projetos/[id]` | MVP 1 (feita, sem obstáculos) |
+| MEF-PRO-03 | Tarefa: próxima ação, situação, prioridade, prazo e exclusão — `/projetos/tarefa/[id]` | MVP 1 (feita) |
 | MEF-RET-01 | Retomada: protocolo guiado em passos | MVP 1 |
 | MEF-PAI-01 | Painel: tendências descritivas | MVP 1 |
 | MEF-AJU-01 | **Ajuda agora** (offline, também antes do login) | MVP 1 |

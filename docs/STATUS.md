@@ -1,7 +1,7 @@
 # Status do projeto
 
 **Fase atual:** Fase 1 — MVP 1 (em andamento; Fase 0 concluída e no ar). Ver `ROADMAP.md`.
-**Última atualização:** 2026-12-20
+**Última atualização:** 2026-12-22
 
 ## Concluído
 - Avaliação do pacote de documentação.
@@ -25,7 +25,16 @@
 ## Fase 1 — feito em 2026-12-21
 - Check-in sem internet: guardado no aparelho (armazenamento seguro no celular; memória da aba na web) e enviado sozinho por `POST /sync` quando a conexão volta; tela Hoje mostra quantos esperam envio; cartão de ajuda funciona sem internet.
 
+## Fase 1 — feito em 2026-12-22
+- Projetos (MEF-PRO-01), projeto com tarefas (MEF-PRO-02) e tarefa (MEF-PRO-03): criar, editar, concluir, reabrir e excluir de vez com confirmação; situação, prioridade, prazo opcional e próxima ação.
+- Um projeto principal por pessoa, sempre em andamento; pausar, concluir ou arquivar tira o projeto desse lugar.
+- Tela Hoje mostra a próxima ação do projeto principal (regra simples, sem IA) e permite concluir ali mesmo.
+- Cartão de ajuda também para nomes de projeto, tarefa e próxima ação.
+
 ## Verificado
+- Projetos e tarefas (2026-12-22): 21 testes no pacote compartilhado, 15 unitários e 46 de integração na API (13 novos: isolamento entre pessoas, principal único com pedidos simultâneos, reenvio sem duplicar, exclusão definitiva, auditoria sem o nome, travas no próprio banco), 28 no app (6 novos). Quebradas de propósito: o isolamento das tarefas, a trava de pedidos simultâneos e a data da primeira conclusão; 3 testes falharam, um para cada; restauradas, tudo passou.
+- Migração de projetos aplicada do zero (banco de testes) e sobre o banco local já existente, sem diferença para o modelo.
+- No navegador em tamanho de celular, com API e banco locais: criar projeto → tarefa → prioridade e prazo → próxima ação em Hoje → concluir → pausar → excluir projeto; editar e excluir tarefa.
 - Check-in sem internet (2026-12-21): 33 testes de integração na API (6 novos de sincronização: consentimento, reenvio sem duplicar, edição mais nova vence, item recusado não trava os outros, isolamento entre pessoas, validação) e 22 no app (fila na web e no celular com armazenamento simulado, tela sem internet). Quebradas de propósito: a exigência de consentimento na sincronização (1 teste falhou) e o isolamento entre pessoas (2 falharam); restauradas, tudo passou.
 - No navegador em tamanho de celular, com API local: API desligada → check-in guardado no aparelho → Hoje mostrou "1 check-in guardado…" → API religada → enviado sozinho em cerca de 35 s e conferido no banco.
 - Check-in (2026-12-20): 18 testes no pacote compartilhado, 15 unitários e 27 de integração na API (incluindo isolamento entre pessoas, consentimento, criptografia no banco, auditoria sem texto, cartão de ajuda), 13 no app. Quebradas de propósito: a regra de isolamento (1 teste falhou) e a exigência de consentimento (2 falharam); restauradas, tudo passou. Geração da chave ensaiada (cria quando falta, mantém quando existe, recusa formato inválido).
@@ -43,6 +52,7 @@
 - Os documentos foram revisados entre si para não se contradizerem (README, prompt mestre, arquitetura, roadmap, PRD, mapa de telas, dados, API, IA, n8n).
 
 ## NÃO verificado
+- Projetos e tarefas exigem internet (só o check-in do dia funciona sem conexão) e não foram testados num celular de verdade nem com conta em produção.
 - O Prisma não tem migração de descida: o ciclo conferido é apagar o banco de testes e aplicar tudo de novo (feito a cada execução do CI).
 - App não foi aberto num celular de verdade nem nos apps das lojas; cadastro, login e check-in **no ar** não foram testados (não criei conta em produção).
 - Fila no celular de verdade (Keychain/Keystore) não foi testada num aparelho; o iOS antigo recusava valores acima de ~2 KB e uma observação longa com acentos pode passar disso. Na web a fila se perde ao recarregar a página.
@@ -61,7 +71,7 @@
 - O contrato `sysordem.product.admin/v1` foi lido só pelo resumo da Central; as rotas exatas precisam ser conferidas no contrato oficial antes de implementar. O contrato de suporte (`CENTRAL_CONTRACT.md` do sysordem-mobile) também não foi lido na íntegra.
 
 ## Próximo passo
-Fase 1: projetos, tarefas e próxima ação; depois retomada e painel de 7 dias. Pendências paralelas: provedor de e-mail, sessão na web ao recarregar, integração com a Central.
+Fase 1: protocolo de retomada (obstáculo → microação → horário de retomada, MEF-RET-01); depois painel de 7 dias. Pendências paralelas: provedor de e-mail, sessão na web ao recarregar, integração com a Central.
 
 ## Pendências do dono
 Ver `DECISOES.md`, seção "Pendentes".

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-22 — Projetos, tarefas e próxima ação
+- Projetos com situação (em andamento, em pausa, concluído, arquivado) e um projeto principal.
+- Tarefas com próxima ação, situação, prioridade e prazo opcional.
+- A tela Hoje mostra a próxima ação do projeto principal, com o botão Concluir.
+- Excluir projeto ou tarefa apaga de vez, com confirmação.
+
 ## 2026-12-21 — Check-in sem internet
 - Sem internet, o check-in fica guardado no aparelho e é enviado sozinho quando a conexão volta.
 - A tela Hoje mostra quantos check-ins esperam envio; sair da conta avisa antes de apagar os não enviados.
