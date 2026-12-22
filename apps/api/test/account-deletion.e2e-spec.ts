@@ -26,6 +26,12 @@ beforeAll(async () => {
       SUPPORT_CENTRAL_URL: "http://127.0.0.1:9/api",
       SUPPORT_CENTRAL_SECRET: "segredo-de-teste-da-central-com-mais-de-32",
       SUPPORT_SENDER_ENABLED: "false",
+      // liga a recuperação de senha sem enviar nada: a porta 9 recusa a conexão
+      SMTP_HOST: "127.0.0.1",
+      SMTP_PORT: "9",
+      SMTP_USER: "teste",
+      SMTP_PASSWORD: "teste",
+      EMAIL_FROM: "nao-responda@exemplo.com",
     }),
   );
   await app.init();
