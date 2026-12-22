@@ -14,9 +14,9 @@ Cada tela tem um **código fixo** no padrão `MEF-MOD-NN` (padrão SysOrdem). C�
 | MEF-HIS-01 | Histórico: lista (calendário depois) — `/historico` | MVP 1 (lista feita) |
 | MEF-HIS-02 | Detalhe/edição/exclusão de um check-in — `/historico/[id]` | MVP 1 (feita) |
 | MEF-PRO-01 | Projetos: lista e criação — `/projetos` | MVP 1 (feita) |
-| MEF-PRO-02 | Projeto: detalhe e tarefas (obstáculos depois) — `/projetos/[id]` | MVP 1 (feita, sem obstáculos) |
-| MEF-PRO-03 | Tarefa: próxima ação, situação, prioridade, prazo e exclusão — `/projetos/tarefa/[id]` | MVP 1 (feita) |
-| MEF-RET-01 | Retomada: protocolo guiado em passos | MVP 1 |
+| MEF-PRO-02 | Projeto: detalhe e tarefas — `/projetos/[id]` | MVP 1 (feita) |
+| MEF-PRO-03 | Tarefa: próxima ação, situação, prioridade, prazo, o que já travou e exclusão — `/projetos/tarefa/[id]` | MVP 1 (feita) |
+| MEF-RET-01 | Retomada: protocolo guiado em três passos — `/retomada/[id]` | MVP 1 (feita) |
 | MEF-PAI-01 | Painel: tendências descritivas | MVP 1 |
 | MEF-AJU-01 | **Ajuda agora** (offline, também antes do login) | MVP 1 |
 | MEF-CFG-01 | Configurações: lembretes, privacidade, dados | MVP 1 |

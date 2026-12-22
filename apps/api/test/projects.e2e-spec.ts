@@ -157,6 +157,94 @@ describe("tarefas e próxima ação", () => {
   });
 });
 
+describe("retomada (obstáculos)", () => {
+  const aceitar = (h: { Authorization: string }, version = "2") =>
+    http.put("/api/v1/me/consents").set(h).send({ purpose: "wellbeing_records", version, granted: true }).expect(200);
+  const daqui = (min: number) => new Date(Date.now() + min * 60_000).toISOString();
+
+  async function comTarefa(nome: string) {
+    const p = await pessoa(nome);
+    const a = await p.projeto("A");
+    const t = await p.tarefa(a.id, { title: "T" });
+    return { ...p, a, t, url: `/api/v1/tasks/${t.id}` };
+  }
+
+  it("exige o aceite da versão do texto que cita obstáculos", async () => {
+    const p = await comTarefa("ret-consent");
+    const corpo = { category: "fatigue", nextStep: "passo" };
+    expect((await http.post(`${p.url}/obstacles`).set(p.h).send(corpo).expect(403)).body.code).toBe("consent_required");
+    await aceitar(p.h, "1");
+    await http.post(`${p.url}/obstacles`).set(p.h).send(corpo).expect(403);
+    await aceitar(p.h);
+    await http.post(`${p.url}/obstacles`).set(p.h).send(corpo).expect(201);
+  });
+
+  it("trava com passo e horário, sai da próxima ação e retomar limpa tudo", async () => {
+    const p = await comTarefa("ret-fluxo");
+    await aceitar(p.h);
+    const resumeAt = daqui(60);
+    const r = await http.post(`${p.url}/obstacles`).set(p.h).send({ category: "uncertainty", nextStep: "Escrever a dúvida", resumeAt }).expect(201);
+    expect(r.body.task).toMatchObject({ status: "blocked", nextAction: "Escrever a dúvida", resumeAt });
+    const projeto = async () => (await http.get(`/api/v1/projects/${p.a.id}`).set(p.h).expect(200)).body;
+    expect(await projeto()).toMatchObject({ openTasks: 1, nextTask: null, resumeTasks: [{ id: p.t.id }] });
+    const v = await http.post(`${p.url}/resume`).set(p.h).expect(200);
+    expect(v.body.task).toMatchObject({ status: "doing", resumeAt: null, nextAction: "Escrever a dúvida" });
+    expect(await projeto()).toMatchObject({ nextTask: { id: p.t.id }, resumeTasks: [] });
+    const l = await http.get(`${p.url}/obstacles`).set(p.h).expect(200);
+    expect(l.body).toEqual([expect.objectContaining({ category: "uncertainty", resolvedAt: expect.any(String) })]);
+  });
+
+  it("um obstáculo aberto por tarefa: registrar de novo atualiza, e reenvio antigo não trava outra vez", async () => {
+    const p = await comTarefa("ret-um");
+    await aceitar(p.h);
+    const id = "cccccccc-0000-4000-8000-000000000001";
+    await http.post(`${p.url}/obstacles`).set(p.h).send({ id, category: "fatigue", nextStep: "um" }).expect(201);
+    await Promise.all(["dois", "três"].map((nextStep) => http.post(`${p.url}/obstacles`).set(p.h).send({ category: "workload", nextStep }).expect(201)));
+    expect((await http.get(`${p.url}/obstacles`).set(p.h)).body).toEqual([expect.objectContaining({ id, category: "workload", resolvedAt: null })]);
+    await http.post(`${p.url}/complete`).set(p.h).expect(200);
+    const r = await http.post(`${p.url}/obstacles`).set(p.h).send({ id, category: "fatigue", nextStep: "um" }).expect(201);
+    expect(r.body.task.status).toBe("done");
+  });
+
+  it("descrição fica cifrada, pede o cartão de ajuda quando preciso e não vai para a auditoria", async () => {
+    const p = await comTarefa("ret-cifra");
+    await aceitar(p.h);
+    const description = "segredinho: eu quero morrer";
+    const r = await http.post(`${p.url}/obstacles`).set(p.h).send({ category: "other", description, nextStep: "passo" }).expect(201);
+    expect(r.body.supportPrompt).toBe(true);
+    const l = await http.get(`${p.url}/obstacles`).set(p.h).expect(200);
+    expect(l.body[0].description).toBe(description);
+    const linha = await db.query("SELECT description_encrypted FROM obstacles WHERE id = $1", [l.body[0].id]);
+    expect(linha.rows[0].description_encrypted).toMatch(/^v1:/);
+    expect((await db.query("SELECT 1 FROM audit_events WHERE metadata::text ILIKE '%segredinho%'")).rowCount).toBe(0);
+    await http.delete(`/api/v1/obstacles/${l.body[0].id}`).set(p.h).expect(204);
+    expect((await db.query("SELECT 1 FROM obstacles WHERE id = $1", [l.body[0].id])).rowCount).toBe(0);
+  });
+
+  it("valida motivo, passo e horário distante", async () => {
+    const p = await comTarefa("ret-valida");
+    await aceitar(p.h);
+    const r = await http.post(`${p.url}/obstacles`).set(p.h).send({ category: "depressed", nextStep: " " }).expect(422);
+    expect(r.body.fields.map((f: { field: string }) => f.field).sort()).toEqual(["category", "nextStep"]);
+    await http.post(`${p.url}/obstacles`).set(p.h).send({ category: "other", nextStep: "x", resumeAt: daqui(60 * 24 * 40) }).expect(422);
+  });
+
+  it("ninguém registra, vê, apaga nem retoma na tarefa de outra pessoa", async () => {
+    const p = await comTarefa("ret-dona");
+    const o = await pessoa("ret-outra");
+    await aceitar(p.h);
+    await aceitar(o.h);
+    await http.post(`${p.url}/obstacles`).set(p.h).send({ category: "other", nextStep: "x" }).expect(201);
+    const id = (await http.get(`${p.url}/obstacles`).set(p.h)).body[0].id as string;
+    await http.post(`${p.url}/obstacles`).set(o.h).send({ category: "other", nextStep: "y" }).expect(404);
+    await http.get(`${p.url}/obstacles`).set(o.h).expect(404);
+    await http.post(`${p.url}/resume`).set(o.h).expect(404);
+    await http.delete(`/api/v1/obstacles/${id}`).set(o.h).expect(404);
+    expect((await http.get(`${p.url}/obstacles`).set(p.h)).body).toHaveLength(1);
+    await http.get(`${p.url}/obstacles`).expect(401);
+  });
+});
+
 describe("isolamento entre pessoas", () => {
   it("ninguém vê, altera, apaga nem usa projeto ou tarefa de outra pessoa", async () => {
     const dona = await pessoa("dona");

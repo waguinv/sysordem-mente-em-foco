@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-22 — Retomada
+- Botão "Travei nesta tarefa": em três passos, a pessoa diz o que travou, escolhe um passo pequeno e quando voltar.
+- A tela Hoje mostra a retomada marcada e, na hora, o botão "Retomar agora".
+- A tarefa guarda o que já travou, com opção de apagar cada registro.
+- Texto do consentimento de bem-estar na versão 2, incluindo esses registros (rascunho, a revisar por advogado).
+
 ## 2026-12-22 — Projetos, tarefas e próxima ação
 - Projetos com situação (em andamento, em pausa, concluído, arquivado) e um projeto principal.
 - Tarefas com próxima ação, situação, prioridade e prazo opcional.

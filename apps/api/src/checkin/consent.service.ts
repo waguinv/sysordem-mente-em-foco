@@ -46,7 +46,9 @@ export class ConsentService {
     return this.listar(userId);
   }
 
-  async temAtivo(userId: string, purpose: FinalidadeConsentimento): Promise<boolean> {
-    return (await this.prisma.consent.count({ where: { userId, purpose, revokedAt: null } })) > 0;
+  /** Com `versao`, só vale o aceite daquela versão do texto. */
+  async temAtivo(userId: string, purpose: FinalidadeConsentimento, versao?: string): Promise<boolean> {
+    const where = { userId, purpose, revokedAt: null, ...(versao ? { legalDocument: { version: versao } } : {}) };
+    return (await this.prisma.consent.count({ where })) > 0;
   }
 }

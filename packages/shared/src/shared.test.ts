@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   cadastroSchema,
   dataLocalHoje,
+  descreverHorario,
+  horarioDaOpcao,
   lerDataBr,
   ordenarTarefas,
   proximaTarefa,
@@ -201,5 +203,28 @@ describe("projetos e tarefas", () => {
     expect(lerDataBr("31/12/2026")).toBe("2026-12-31");
     expect(lerDataBr("30/02/2026")).toBeNull();
     expect(lerDataBr("2026-12-31")).toBeNull();
+  });
+});
+
+describe("retomada", () => {
+  it("calcula o horário de cada opção", () => {
+    const agora = new Date(2026, 11, 31, 22, 30);
+    expect(horarioDaOpcao("sem", agora)).toBeNull();
+    expect(horarioDaOpcao("15min", agora)).toBe(new Date(2026, 11, 31, 22, 45).toISOString());
+    expect(horarioDaOpcao("amanha", agora)).toBe(new Date(2027, 0, 1, 9).toISOString());
+  });
+
+  it("descreve o horário no fuso da pessoa", () => {
+    const agora = new Date("2026-12-22T15:00:00Z");
+    const sp = "America/Sao_Paulo";
+    expect(descreverHorario("2026-12-22T18:00:00Z", sp, agora)).toBe("hoje às 15:00");
+    expect(descreverHorario("2026-12-23T12:00:00Z", sp, agora)).toBe("amanhã às 09:00");
+    expect(descreverHorario("2026-12-30T12:00:00Z", sp, agora)).toBe("30/12/2026 às 09:00");
+  });
+
+  it("tarefa com retomada marcada não vira próxima ação", () => {
+    const t = { id: "a", status: "blocked" as const, priority: "high" as const, dueDate: null, createdAt: "2026-12-01T00:00:00Z" };
+    expect(proximaTarefa([{ ...t, resumeAt: "2026-12-22T18:00:00Z" }])).toBeNull();
+    expect(proximaTarefa([t])?.id).toBe("a");
   });
 });

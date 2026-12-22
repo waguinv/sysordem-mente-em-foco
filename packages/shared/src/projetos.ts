@@ -100,6 +100,8 @@ export interface TarefaResposta {
   createdAt: string;
   updatedAt: string;
   completedAt: string | null;
+  /** horário de retomada; só existe enquanto a tarefa está travada */
+  resumeAt: string | null;
 }
 
 export interface ProjetoResposta {
@@ -111,6 +113,8 @@ export interface ProjetoResposta {
   doneTasks: number;
   /** tarefa sugerida para agora (ver `proximaTarefa`); null quando não há tarefa aberta */
   nextTask: TarefaResposta | null;
+  /** tarefas travadas com horário de retomada, da mais próxima para a mais distante */
+  resumeTasks: TarefaResposta[];
   createdAt: string;
   updatedAt: string;
 }
@@ -128,7 +132,7 @@ export interface TarefaSalvaResposta {
 const PESO_SITUACAO: Record<SituacaoTarefa, number> = { doing: 0, todo: 1, blocked: 2, done: 3 };
 const PESO_PRIORIDADE: Record<Prioridade, number> = { high: 0, medium: 1, low: 2 };
 
-type Ordenavel = Pick<TarefaResposta, "id" | "status" | "priority" | "dueDate" | "createdAt">;
+type Ordenavel = Pick<TarefaResposta, "id" | "status" | "priority" | "dueDate" | "createdAt"> & { resumeAt?: string | null };
 
 /**
  * Ordem das tarefas: o que já está em andamento, depois a fazer, travadas e concluídas.
@@ -145,9 +149,9 @@ export function ordenarTarefas<T extends Ordenavel>(tarefas: readonly T[]): T[] 
   );
 }
 
-/** Tarefa para agora: a primeira da ordem que ainda não foi concluída. Regra simples, sem IA. */
+/** Tarefa para agora: a primeira da ordem ainda aberta e sem retomada marcada. Regra simples, sem IA. */
 export function proximaTarefa<T extends Ordenavel>(tarefas: readonly T[]): T | null {
-  return ordenarTarefas(tarefas).find((t) => t.status !== "done") ?? null;
+  return ordenarTarefas(tarefas).find((t) => t.status !== "done" && !t.resumeAt) ?? null;
 }
 
 /** "31/12/2026" → "2026-12-31"; null quando a data não existe. */

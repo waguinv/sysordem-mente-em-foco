@@ -19,12 +19,13 @@ import { HttpStatus, Injectable } from "@nestjs/common";
 import { AuditService } from "../audit/audit.service.js";
 import { oferecerAjuda } from "../common/ajuda.js";
 import { erroApi } from "../common/error.filter.js";
+import { comTrava } from "../common/trava.js";
 import { usuarioAtivo } from "../common/usuario-ativo.js";
 import type { Prisma, Project, Task } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 
 const projetoNaoEncontrado = () => erroApi(HttpStatus.NOT_FOUND, "project_not_found", "Projeto não encontrado.");
-const tarefaNaoEncontrada = () => erroApi(HttpStatus.NOT_FOUND, "task_not_found", "Tarefa não encontrada.");
+export const tarefaNaoEncontrada = () => erroApi(HttpStatus.NOT_FOUND, "task_not_found", "Tarefa não encontrada.");
 const conflitoDeId = () => erroApi(HttpStatus.CONFLICT, "id_conflict", "Não foi possível salvar. Tente de novo.");
 
 const ORDEM_SITUACAO: Record<Project["status"], number> = { active: 0, paused: 1, completed: 2, archived: 3 };
@@ -54,7 +55,7 @@ export class ProjectsService {
   /** O primeiro projeto em andamento já nasce como principal. Reenviar o mesmo id devolve o que já existe. */
   async criar(userId: string, dados: NovoProjetoEntrada): Promise<ProjetoSalvoResposta> {
     await usuarioAtivo(this.prisma, userId);
-    const project = await this.comTrava(userId, async (tx) => {
+    const project = await comTrava(this.prisma, userId, async (tx) => {
       const existente = dados.id ? await tx.project.findUnique({ where: { id: dados.id } }) : null;
       if (existente) {
         if (existente.userId !== userId) throw conflitoDeId();
@@ -72,7 +73,7 @@ export class ProjectsService {
 
   async editar(userId: string, id: string, dados: EditarProjetoEntrada): Promise<ProjetoSalvoResposta> {
     await usuarioAtivo(this.prisma, userId);
-    const project = await this.comTrava(userId, async (tx) => {
+    const project = await comTrava(this.prisma, userId, async (tx) => {
       const atual = await tx.project.findFirst({ where: { id, userId } });
       if (!atual) throw projetoNaoEncontrado();
       const status = dados.status ?? atual.status;
@@ -105,7 +106,7 @@ export class ProjectsService {
 
   async criarTarefa(userId: string, projectId: string, dados: NovaTarefaEntrada): Promise<TarefaSalvaResposta> {
     await usuarioAtivo(this.prisma, userId);
-    const tarefa = await this.comTrava(userId, async (tx) => {
+    const tarefa = await comTrava(this.prisma, userId, async (tx) => {
       if (!(await tx.project.findFirst({ where: { id: projectId, userId }, select: { id: true } }))) throw projetoNaoEncontrado();
       const existente = dados.id ? await tx.task.findUnique({ where: { id: dados.id } }) : null;
       if (existente) {
@@ -132,30 +133,42 @@ export class ProjectsService {
 
   async obterTarefa(userId: string, id: string): Promise<TarefaResposta> {
     await usuarioAtivo(this.prisma, userId);
-    return tarefaParaResposta(await this.tarefaDoUsuario(userId, id));
+    const t = await this.prisma.task.findFirst({ where: { id, userId } });
+    if (!t) throw tarefaNaoEncontrada();
+    return tarefaParaResposta(t);
   }
 
   async editarTarefa(userId: string, id: string, dados: EditarTarefaEntrada): Promise<TarefaSalvaResposta> {
     await usuarioAtivo(this.prisma, userId);
-    const atual = await this.tarefaDoUsuario(userId, id);
-    const status = dados.status ?? atual.status;
-    const tarefa = await this.prisma.task.update({
-      where: { id: atual.id },
-      data: {
-        title: dados.title,
-        status,
-        priority: dados.priority,
-        ...(dados.dueDate !== undefined ? { dueDate: paraData(dados.dueDate) } : {}),
-        ...(dados.nextAction !== undefined ? { nextAction: dados.nextAction } : {}),
-        // concluir de novo não muda a data da primeira conclusão; reabrir limpa
-        completedAt: status === "done" ? (atual.completedAt ?? new Date()) : null,
-      },
+    const tarefa = await comTrava(this.prisma, userId, async (tx) => {
+      const atual = await tx.task.findFirst({ where: { id, userId } });
+      if (!atual) throw tarefaNaoEncontrada();
+      const status = dados.status ?? atual.status;
+      // sair de "travada" é retomar: fecha o obstáculo aberto e desmarca o horário
+      if (status !== "blocked") await tx.obstacle.updateMany({ where: { taskId: id, userId, resolvedAt: null }, data: { resolvedAt: new Date() } });
+      return tx.task.update({
+        where: { id: atual.id },
+        data: {
+          title: dados.title,
+          status,
+          priority: dados.priority,
+          ...(dados.dueDate !== undefined ? { dueDate: paraData(dados.dueDate) } : {}),
+          ...(dados.nextAction !== undefined ? { nextAction: dados.nextAction } : {}),
+          // concluir de novo não muda a data da primeira conclusão; reabrir limpa
+          completedAt: status === "done" ? (atual.completedAt ?? new Date()) : null,
+          resumeAt: status === "blocked" ? atual.resumeAt : null,
+        },
+      });
     });
     return { task: tarefaParaResposta(tarefa), supportPrompt: await oferecerAjuda(this.audit, userId, dados.title, dados.nextAction) };
   }
 
   async concluirTarefa(userId: string, id: string): Promise<TarefaSalvaResposta> {
     return this.editarTarefa(userId, id, { status: "done" });
+  }
+
+  async retomarTarefa(userId: string, id: string): Promise<TarefaSalvaResposta> {
+    return this.editarTarefa(userId, id, { status: "doing" });
   }
 
   async excluirTarefa(userId: string, id: string): Promise<void> {
@@ -165,30 +178,16 @@ export class ProjectsService {
     await this.audit.registrar("task_deleted", { userId, resourceType: "task", resourceId: id });
   }
 
-  /** Uma alteração por vez para cada conta: evita dois principais ou passar do limite com pedidos simultâneos. */
-  private comTrava<T>(userId: string, acao: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
-    return this.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
-      return acao(tx);
-    });
-  }
-
   private async lerProjeto(tx: Prisma.TransactionClient, userId: string, id: string): Promise<ProjetoResposta> {
     const p = await tx.project.findFirst({ where: { id, userId }, include: { tasks: true } });
     if (!p) throw projetoNaoEncontrado();
     return projetoParaResposta(p);
   }
-
-  private async tarefaDoUsuario(userId: string, id: string): Promise<Task> {
-    const t = await this.prisma.task.findFirst({ where: { id, userId } });
-    if (!t) throw tarefaNaoEncontrada();
-    return t;
-  }
 }
 
 const paraData = (s: string | null): Date | null => (s ? new Date(`${s}T00:00:00Z`) : null);
 
-function tarefaParaResposta(t: Task): TarefaResposta {
+export function tarefaParaResposta(t: Task): TarefaResposta {
   return {
     id: t.id,
     projectId: t.projectId,
@@ -200,6 +199,7 @@ function tarefaParaResposta(t: Task): TarefaResposta {
     createdAt: t.createdAt.toISOString(),
     updatedAt: t.updatedAt.toISOString(),
     completedAt: t.completedAt?.toISOString() ?? null,
+    resumeAt: t.resumeAt?.toISOString() ?? null,
   };
 }
 
@@ -214,6 +214,7 @@ function projetoParaResposta(p: Project & { tasks: Task[] }): ProjetoResposta {
     openTasks: tarefas.length - feitas,
     doneTasks: feitas,
     nextTask: proximaTarefa(tarefas),
+    resumeTasks: tarefas.filter((t) => t.resumeAt).sort((a, b) => (a.resumeAt ?? "").localeCompare(b.resumeAt ?? "")),
     createdAt: p.createdAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),
   };

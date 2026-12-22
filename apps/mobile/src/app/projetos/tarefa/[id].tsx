@@ -11,10 +11,11 @@ import {
   type TarefaResposta,
   type TarefaSalvaResposta,
 } from "@mef/shared";
-import { Redirect, router, useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { Redirect, router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useState } from "react";
 
 import { CartaoAjuda } from "../../../components/cartao-ajuda";
+import { Obstaculos } from "../../../components/obstaculos";
 import { Tela } from "../../../components/tela";
 import { Botao, Campo, Carregando, Mensagem, Opcoes, Paragrafo, Titulo } from "../../../components/ui";
 import { mensagemDeErro } from "../../../lib/api";
@@ -43,9 +44,12 @@ export default function DetalheTarefa() {
     [chamar, caminho],
   );
 
-  useEffect(() => {
-    if (usuario) void buscar();
-  }, [usuario, buscar]);
+  const logado = usuario !== null;
+  useFocusEffect(
+    useCallback(() => {
+      if (logado) void buscar();
+    }, [logado, buscar]),
+  );
 
   if (carregando) return <Carregando />;
   if (!usuario) return <Redirect href="/entrar" />;
@@ -92,6 +96,10 @@ export default function DetalheTarefa() {
               <Botao titulo="Ver o projeto" variante="secundaria" onPress={() => router.dismissTo(`/projetos/${tarefa.projectId}`)} />
             </>
           ) : null}
+          {tarefa.status === "done" ? null : (
+            <Botao titulo={tarefa.status === "blocked" ? "Combinar a retomada" : "Travei nesta tarefa"} variante="secundaria" onPress={() => router.push(`/retomada/${tarefa.id}`)} />
+          )}
+          <Obstaculos key={`obstaculos-${tarefa.updatedAt}`} tarefaId={tarefa.id} fuso={usuario.timezone} />
           {confirmar ? (
             <>
               <Paragrafo>Esta tarefa será apagada de vez e não poderá ser recuperada. Confirma?</Paragrafo>

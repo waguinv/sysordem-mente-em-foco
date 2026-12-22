@@ -1,4 +1,5 @@
 import {
+  descreverHorario,
   MAX_PROXIMA_ACAO,
   MAX_TITULO,
   ROTULO_PRIORIDADE,
@@ -132,6 +133,7 @@ export default function DetalheProjeto() {
           {[
             ROTULO_SITUACAO_TAREFA[t.status],
             ...(t.priority === "medium" ? [] : [`Prioridade ${ROTULO_PRIORIDADE[t.priority].toLowerCase()}`]),
+            ...(t.resumeAt ? [`Retomar ${descreverHorario(t.resumeAt, usuario.timezone)}`] : []),
             ...(t.dueDate && t.status !== "done" ? [textoPrazo(t.dueDate, hoje, somarDias(hoje, 1))] : []),
           ].join(" · ")}
         </Text>

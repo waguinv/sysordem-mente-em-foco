@@ -38,8 +38,10 @@ A documentação completa (OpenAPI/Swagger) será gerada a partir do código na 
 - Criar aceita id gerado no aparelho; reenviar o mesmo id não duplica. Item de outra pessoa responde 404.
 - Criar e editar devolvem `supportPrompt`, como no check-in.
 - Não exige o consentimento `wellbeing_records` (não são registros de bem-estar).
-- `GET|POST /tasks/:id/obstacles` (ainda não feito)
-- `PATCH /obstacles/:id` (marcar resolvido, próximo passo; ainda não feito)
+- `GET|POST /tasks/:id/obstacles` (registrar trava a tarefa e marca a retomada, até 30 dias; exige `wellbeing_records` na versão atual do texto, senão 403 `consent_required`; registrar com um aberto atualiza o aberto)
+- `POST /tasks/:id/resume` (volta para "fazendo", fecha o obstáculo e desmarca o horário; mudar a situação pelo PATCH tem o mesmo efeito)
+- `DELETE /obstacles/:id` (exclusão definitiva)
+- `GET /projects` traz também `resumeTasks`, as tarefas com retomada marcada.
 
 ## Sincronização offline
 - `POST /sync` — recebe `{items: [{entity: "checkin", op: "upsert"|"delete", id, clientUpdatedAt, data}]}` (até 50 por vez), aplica cada um de forma idempotente e devolve `{results: [{id, status, code?, checkin?}]}` com `applied`, `conflict_server_newer` ou `rejected` (ex.: `consent_required`, `date_in_future`, `checkin_id_conflict`). Um item recusado não impede os outros. Não repete o cartão de ajuda (o aparelho já mostrou na hora do registro).

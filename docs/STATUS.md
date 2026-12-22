@@ -31,7 +31,11 @@
 - Tela Hoje mostra a próxima ação do projeto principal (regra simples, sem IA) e permite concluir ali mesmo.
 - Cartão de ajuda também para nomes de projeto, tarefa e próxima ação.
 
+- Retomada (MEF-RET-01): o que travou → passo pequeno → quando voltar; aviso na tela Hoje; histórico do que travou na tarefa, com exclusão; descrição criptografada; consentimento versão 2.
+
 ## Verificado
+- Retomada (2026-12-22): 24 testes no pacote compartilhado, 15 unitários e 52 de integração na API (6 novos), 31 no app (3 novos). Quebradas de propósito: versão do consentimento, isolamento, reenvio antigo, criptografia e fechamento do obstáculo; 5 testes falharam; restauradas, tudo passou. Migração aplicada do zero e sobre o banco local, sem diferença para o modelo.
+- No navegador em tamanho de celular, com API e banco locais: travar → consentimento → três passos → retomada marcada em Hoje → chegada do horário (adiantado no banco) → retomar → apagar o registro. No banco a descrição ficou cifrada.
 - Projetos e tarefas (2026-12-22): 21 testes no pacote compartilhado, 15 unitários e 46 de integração na API (13 novos: isolamento entre pessoas, principal único com pedidos simultâneos, reenvio sem duplicar, exclusão definitiva, auditoria sem o nome, travas no próprio banco), 28 no app (6 novos). Quebradas de propósito: o isolamento das tarefas, a trava de pedidos simultâneos e a data da primeira conclusão; 3 testes falharam, um para cada; restauradas, tudo passou.
 - Migração de projetos aplicada do zero (banco de testes) e sobre o banco local já existente, sem diferença para o modelo.
 - No navegador em tamanho de celular, com API e banco locais: criar projeto → tarefa → prioridade e prazo → próxima ação em Hoje → concluir → pausar → excluir projeto; editar e excluir tarefa.
@@ -52,6 +56,7 @@
 - Os documentos foram revisados entre si para não se contradizerem (README, prompt mestre, arquitetura, roadmap, PRD, mapa de telas, dados, API, IA, n8n).
 
 ## NÃO verificado
+- Texto da versão 2 do consentimento é RASCUNHO (revisão jurídica pendente). Retomada não testada em celular de verdade nem com conta em produção; não há notificação no horário.
 - Projetos e tarefas exigem internet (só o check-in do dia funciona sem conexão) e não foram testados num celular de verdade nem com conta em produção.
 - O Prisma não tem migração de descida: o ciclo conferido é apagar o banco de testes e aplicar tudo de novo (feito a cada execução do CI).
 - App não foi aberto num celular de verdade nem nos apps das lojas; cadastro, login e check-in **no ar** não foram testados (não criei conta em produção).
@@ -71,7 +76,7 @@
 - O contrato `sysordem.product.admin/v1` foi lido só pelo resumo da Central; as rotas exatas precisam ser conferidas no contrato oficial antes de implementar. O contrato de suporte (`CENTRAL_CONTRACT.md` do sysordem-mobile) também não foi lido na íntegra.
 
 ## Próximo passo
-Fase 1: protocolo de retomada (obstáculo → microação → horário de retomada, MEF-RET-01); depois painel de 7 dias. Pendências paralelas: provedor de e-mail, sessão na web ao recarregar, integração com a Central.
+Fase 1: painel de 7 dias (MEF-PAI-01); depois lembrete diário no celular e exclusão de conta. Pendências paralelas: provedor de e-mail, sessão na web ao recarregar, integração com a Central.
 
 ## Pendências do dono
 Ver `DECISOES.md`, seção "Pendentes".

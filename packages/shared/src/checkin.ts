@@ -194,15 +194,16 @@ export interface ConsentimentoResposta {
   grantedAt: string;
 }
 
-export const VERSAO_REGISTROS_BEM_ESTAR = "1";
+export const VERSAO_REGISTROS_BEM_ESTAR = "2";
 
 export const TEXTO_CONSENTIMENTO_BEM_ESTAR = {
   titulo: "Seus registros de bem-estar",
   itens: [
     "Os check-ins guardam foco, disposição, como você se sentiu, sono e execução. Pela LGPD, isso pode ser dado pessoal sensível de saúde.",
+    "Quando você trava numa tarefa e usa a retomada, guardamos o motivo que você escolher (por exemplo, cansaço ou frustração) e o que você quiser contar.",
     "Usamos esses registros só para mostrar seu histórico e seu painel. Não vendemos, não usamos para publicidade e não compartilhamos sem você pedir.",
-    "As observações escritas são guardadas criptografadas.",
-    "Você pode apagar cada registro, ou a conta inteira, quando quiser. Pode também retirar este consentimento: aí o app deixa de aceitar novos check-ins.",
+    "As observações e o que você contar sobre o que travou são guardadas criptografadas.",
+    "Você pode apagar cada registro, ou a conta inteira, quando quiser. Pode também retirar este consentimento: aí o app deixa de aceitar novos check-ins e registros do que travou.",
     "O Mente em Foco não faz diagnóstico e não avalia risco.",
   ],
 } as const;

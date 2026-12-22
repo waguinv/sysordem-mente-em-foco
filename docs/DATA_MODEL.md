@@ -74,17 +74,18 @@ Ids gerados no celular (UUID) são aceitos nas entidades criadas offline (check-
 - priority (low, medium, high)
 - next_action nullable (até 200 caracteres)
 - created_at, updated_at, completed_at (preenchido só quando concluída)
-- Ainda não criados: `resume_at` (horário de retomada) entra com o protocolo de retomada; `client_updated_at` entra quando houver tarefas sem internet.
+- resume_at nullable (horário de retomada; só em tarefa travada, garantido no banco)
+- Ainda não criado: `client_updated_at` entra quando houver tarefas sem internet.
 
 ## Obstacle
 - id UUID (pode vir do celular)
 - user_id FK
-- task_id nullable
+- task_id FK (mesmo dono, garantido no banco; no máximo um obstáculo aberto por tarefa)
 - category (technical, uncertainty, frustration, fatigue, distraction, workload, other)
 - description_encrypted optional
 - occurred_at
 - resolved_at nullable (tempo de retomada = resolved_at − occurred_at)
-- next_step
+- next_step (até 200 caracteres; vira a próxima ação da tarefa)
 
 ## Device (MVP 2)
 - id UUID

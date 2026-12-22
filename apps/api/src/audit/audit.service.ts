@@ -19,6 +19,7 @@ export type AcaoAuditoria =
   | "checkin_deleted"
   | "project_deleted"
   | "task_deleted"
+  | "obstacle_deleted"
   | "support_prompt_shown";
 
 @Injectable()

@@ -30,6 +30,7 @@ model User {
   checkins       DailyCheckin[]
   projects       Project[]
   tasks          Task[]
+  obstacles      Obstacle[]
 
   @@map("users")
 }
@@ -233,15 +234,47 @@ model Task {
   dueDate     DateTime?    @map("due_date") @db.Date
   nextAction  String?      @map("next_action") @db.VarChar(200)
   completedAt DateTime?    @map("completed_at")
+  resumeAt    DateTime?    @map("resume_at")
   createdAt   DateTime     @default(now()) @map("created_at")
   updatedAt   DateTime     @updatedAt @map("updated_at")
 
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   project Project @relation(fields: [projectId, userId], references: [id, userId], onDelete: Cascade)
+  obstacles Obstacle[]
 
+  @@unique([id, userId])
   @@index([projectId, userId])
   @@index([userId, status])
   @@map("tasks")
+}
+
+enum ObstacleCategory {
+  technical
+  uncertainty
+  frustration
+  fatigue
+  distraction
+  workload
+  other
+}
+
+// O que travou uma tarefa. Descrição criptografada na aplicação. No máximo um aberto por tarefa (ver a migração).
+model Obstacle {
+  id                   String           @id @db.Uuid
+  userId               String           @map("user_id") @db.Uuid
+  taskId               String           @map("task_id") @db.Uuid
+  category             ObstacleCategory
+  descriptionEncrypted String?          @map("description_encrypted")
+  nextStep             String           @map("next_step") @db.VarChar(200)
+  occurredAt           DateTime         @default(now()) @map("occurred_at")
+  resolvedAt           DateTime?        @map("resolved_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task Task @relation(fields: [taskId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@index([taskId, userId])
+  @@index([userId, occurredAt])
+  @@map("obstacles")
 }
 
 // Eventos de auditoria: nunca texto do usuário, senha ou token.

@@ -37,6 +37,8 @@ Registro curto das decisões. Mudar uma decisão = nova linha explicando o porqu
 | 2026-12-21 | Na web, a fila de check-ins fica só na memória da aba. | Mesmo critério do token: nada sensível em armazenamento comum do navegador. |
 | 2026-12-22 | "Próxima ação" escolhida por regra simples (em andamento, depois prioridade, prazo e a mais antiga), sem IA. | Previsível, gratuita e funciona sem IA. |
 | 2026-12-22 | Projetos e tarefas não exigem o consentimento de bem-estar, e os nomes ficam sem criptografia própria no banco (só observações e obstáculos são cifrados). | São organização pessoal, não registro de saúde; segue o modelo de dados. A rever na revisão jurídica. |
+| 2026-12-22 | Registrar o que travou exige o consentimento de bem-estar na **versão 2** do texto. Quem aceitou a versão 1 continua fazendo check-in e só vê o pedido novo ao usar a retomada. | Motivos como cansaço e frustração podem ser dado sensível, e o texto anterior não os citava. |
+| 2026-12-22 | A retomada marcada aparece na tela Hoje, sem notificação. | O lembrete pelo servidor é do MVP 2 (Premium). |
 
 ## Pendentes
 | Decisão | Até quando | Quem |
