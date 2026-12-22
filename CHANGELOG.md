@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-22 — Abrir o app sem internet
+- No celular, o app abre com a conta aberta mesmo sem conexão, e o check-in pode ser feito e guardado.
+- A renovação do acesso acontece uma vez só, mesmo com vários pedidos ao mesmo tempo (antes podia encerrar a sessão).
+- Sair, excluir a conta ou perder a sessão apaga do aparelho os dados de quem estava usando.
+
 ## 2026-12-22 — Versão de teste para Android
 - O GitHub gera o instalador (APK) e confere se ele abre num Android simulado.
 - O app não entra na cópia automática do Android e não pede acesso a arquivos.

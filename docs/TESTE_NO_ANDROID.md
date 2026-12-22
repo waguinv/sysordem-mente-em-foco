@@ -23,7 +23,7 @@ Uma versão nova instala por cima da antiga, sem perder a conta aberta.
 | 1 | Criar conta e fazer o check-in | Hoje mostra "Check-in de hoje feito" |
 | 2 | Fechar o app de vez e abrir de novo | A conta continua aberta |
 | 3 | Modo avião → ajustar o check-in → salvar | Hoje avisa que há 1 check-in guardado no aparelho |
-| 4 | Fechar e abrir o app ainda em modo avião | Anote o que aparece (sem internet o app pode pedir para entrar de novo) |
+| 4 | Fechar e abrir o app ainda em modo avião | A conta continua aberta e Hoje mostra o check-in guardado |
 | 5 | Desligar o modo avião e esperar 1 minuto com o app aberto | O aviso de check-in guardado some |
 | 6 | Modo avião → "Precisa de ajuda agora?" | A tela abre normalmente |
 | 7 | Excluir o check-in de hoje no Histórico, voltar a Hoje e ligar o lembrete para daqui a 5 minutos; fechar o app | O aviso "Seu lembrete está disponível." chega em até alguns minutos |

@@ -43,6 +43,7 @@ Registro curto das decisões. Mudar uma decisão = nova linha explicando o porqu
 | 2026-12-22 | Toda chamada com login confere no banco se a conta segue ativa. | O token de acesso vale até 15 minutos; sem isso, a conta excluída continuaria aberta nesse tempo. |
 | 2026-12-22 | Lembrete diário: um aviso por dia, com horário e escolha de dias; não avisa se o check-in já foi feito e para após 14 dias sem abrir o app. O "silêncio" é atendido por essas escolhas, sem uma faixa de horário separada. | Não ser insistente; com um só aviso, no horário que a pessoa escolheu, a faixa de silêncio não acrescenta nada. |
 | 2026-12-22 | O horário do lembrete é aproximado no Android (sem pedir a permissão de alarme exato). | Alguns minutos de diferença não atrapalham, e a permissão extra pesa na análise da loja. |
+| 2026-12-22 | No celular, nome, e-mail, id e fuso de quem está com a conta aberta ficam no armazenamento seguro do aparelho. | Sem isso o app não abre sem internet. São apagados ao sair, excluir a conta ou perder a sessão. |
 
 ## Pendentes
 | Decisão | Até quando | Quem |
