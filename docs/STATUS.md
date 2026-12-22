@@ -34,8 +34,11 @@
 - Retomada (MEF-RET-01): o que travou → passo pequeno → quando voltar; aviso na tela Hoje; histórico do que travou na tarefa, com exclusão; descrição criptografada; consentimento versão 2.
 - Painel de 7 dias (MEF-PAI-01): foco e disposição por dia, médias, contagens, tarefas concluídas, retomadas e o que travou.
 - Configurações (MEF-CFG-01) e exclusão de conta (MEF-CFG-02), no app e na página pública `/excluir-conta`: senha + confirmação, desativação na hora em todos os aparelhos, dados apagados de vez 7 dias depois.
+- Lembrete diário de check-in (em MEF-CFG-01), só no app do celular: horário, dias, aviso neutro, pula o dia já feito, para após 14 dias sem abrir o app, some ao sair ou excluir a conta.
 
 ## Verificado
+- No ar em 2026-12-22, conferido pelo `/versao.json`: exclusão de conta e página `/excluir-conta` (`cf54c98`).
+- Lembrete (2026-12-22): 46 testes no app (9 novos, com as notificações do aparelho simuladas), tipos e lint ok. Quebradas de propósito: dono do lembrete, permissão, dia já feito, texto neutro e limpeza dos avisos antigos; 6 testes falharam; restauradas. Pacote do Android montado sem erro. No navegador em tamanho de celular, Configurações explica que o lembrete só existe no celular.
 - No ar em 2026-12-22, conferido pelo `/versao.json`: painel de 7 dias (`fc8e218`).
 - Exclusão de conta (2026-12-22): 26 testes no pacote compartilhado, 15 unitários e 62 de integração na API (6 novos, que conferem toda tabela com `user_id`), 37 no app (3 novos). Quebradas de propósito: conta ativa em cada chamada, prazo e alcance da rotina, e envio de chamado depois do pedido; 3 testes falharam; restauradas. Sem migração. No navegador em tamanho de celular, com dados locais: senha errada, exclusão, login recusado e página pública aberta; com o prazo adiantado no banco local, a rotina apagou a conta de vez.
 - No ar em 2026-12-22, conferido pelo `/versao.json`: projetos e tarefas (`d8f2384`) e retomada (`d5b1ee9`).
@@ -62,8 +65,10 @@
 - Os documentos foram revisados entre si para não se contradizerem (README, prompt mestre, arquitetura, roadmap, PRD, mapa de telas, dados, API, IA, n8n).
 
 ## NÃO verificado
+- **O lembrete nunca tocou num celular de verdade** (Android ou iPhone): permissão, horário e aparência do aviso precisam ser vistos num aparelho com o app instalado.
+- O ícone do app e o do aviso ainda são o modelo padrão do Expo; falta a arte do Mente em Foco.
 - Exclusão de conta não testada em celular de verdade nem com conta em produção. Quem esqueceu a senha ainda não consegue excluir sozinho: depende do provedor de e-mail.
-- Agendamento da cópia diária no servidor não conferido; sem ele, cópias antigas não são descartadas e o prazo de 30 dias da exclusão não vale.
+- Agendamento da cópia diária no servidor: informado como ok pelo dono em 2026-12-22 (não conferido por mim). Sem ele, cópias antigas não são descartadas e o prazo de 30 dias da exclusão não vale.
 - Rotina para apagar a auditoria após 12 meses ainda não existe.
 - Texto da versão 2 do consentimento é RASCUNHO (revisão jurídica pendente). Retomada não testada em celular de verdade nem com conta em produção; não há notificação no horário.
 - Projetos e tarefas exigem internet (só o check-in do dia funciona sem conexão) e não foram testados num celular de verdade nem com conta em produção.
@@ -85,7 +90,7 @@
 - O contrato `sysordem.product.admin/v1` foi lido só pelo resumo da Central; as rotas exatas precisam ser conferidas no contrato oficial antes de implementar. O contrato de suporte (`CENTRAL_CONTRACT.md` do sysordem-mobile) também não foi lido na íntegra.
 
 ## Próximo passo
-Fase 1: lembrete diário no celular (em MEF-CFG-01). Pendências paralelas: provedor de e-mail, sessão na web ao recarregar, integração com a Central.
+Fase 1: instalar o app num celular de verdade (versão de teste) e conferir os critérios de aceite do MVP 1 no `ROADMAP.md`, incluindo o lembrete. Pendências paralelas: provedor de e-mail, sessão na web ao recarregar, integração com a Central.
 
 ## Pendências do dono
 Ver `DECISOES.md`, seção "Pendentes".

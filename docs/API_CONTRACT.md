@@ -51,7 +51,7 @@ A documentação completa (OpenAPI/Swagger) será gerada a partir do código na 
 - `GET /dashboard?period=7d` — médias e contagens descritivas dos últimos 7 dias no fuso da pessoa, sem rótulos clínicos nem textos livres. `30d` e `90d` respondem 422 até existir o plano Premium.
 
 ## Lembretes e aparelhos
-- `GET|PUT /preferences/reminders`
+- `GET|PUT /preferences/reminders` (ainda não feito; o lembrete diário de check-in fica só no aparelho e não usa a API)
 - `POST /devices` (registrar token de push — MVP 2)
 - `DELETE /devices/:id`
 

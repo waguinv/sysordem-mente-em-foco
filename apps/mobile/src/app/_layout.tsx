@@ -11,7 +11,10 @@ import { SincronizarFila } from "../components/sincronizar-fila";
 import { Botao, Mensagem, Paragrafo, Titulo } from "../components/ui";
 import { AuthProvider } from "../lib/auth";
 import { VERSAO_APP } from "../lib/config";
+import { configurarNotificacoes } from "../lib/notificacoes";
 import { cores, espaco } from "../theme";
+
+configurarNotificacoes();
 
 export default function RootLayout() {
   return (

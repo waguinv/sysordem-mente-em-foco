@@ -50,7 +50,7 @@ Login próprio com e-mail e senha: senha com hash forte (argon2id), token de ace
 - Na versão web a fila fica só na memória da aba (como o token): recarregar a página perde o que não foi enviado.
 
 ## Lembretes
-- **Lembrete diário de check-in:** agendado no próprio celular (notificação local). Funciona offline, não precisa de servidor nem de token de push, e respeita horário e silêncio escolhidos pelo usuário.
+- **Lembrete diário de check-in:** agendado no próprio celular (notificação local). Funciona offline, não precisa de servidor nem de token de push, e respeita horário e dias escolhidos pelo usuário. Agenda 14 avisos de cada vez (`mobile/src/lib/lembrete.ts`), renovados ao abrir a tela Hoje; pula o dia com check-in feito. Sair ou excluir a conta apaga tudo do aparelho. Na web não existe.
 - **Lembrete de retomada e "revisão semanal pronta":** pelo servidor (n8n + Expo Push), no MVP 2.
 
 ## Fluxo IA (MVP 2)

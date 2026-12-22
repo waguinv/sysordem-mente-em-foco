@@ -41,6 +41,8 @@ Registro curto das decisões. Mudar uma decisão = nova linha explicando o porqu
 | 2026-12-22 | A retomada marcada aparece na tela Hoje, sem notificação. | O lembrete pelo servidor é do MVP 2 (Premium). |
 | 2026-12-22 | Conta excluída é apagada de vez **7 dias** depois do pedido; não há botão para desfazer. | Cabe no limite de 30 dias já com a rotação dos backups. |
 | 2026-12-22 | Toda chamada com login confere no banco se a conta segue ativa. | O token de acesso vale até 15 minutos; sem isso, a conta excluída continuaria aberta nesse tempo. |
+| 2026-12-22 | Lembrete diário: um aviso por dia, com horário e escolha de dias; não avisa se o check-in já foi feito e para após 14 dias sem abrir o app. O "silêncio" é atendido por essas escolhas, sem uma faixa de horário separada. | Não ser insistente; com um só aviso, no horário que a pessoa escolheu, a faixa de silêncio não acrescenta nada. |
+| 2026-12-22 | O horário do lembrete é aproximado no Android (sem pedir a permissão de alarme exato). | Alguns minutos de diferença não atrapalham, e a permissão extra pesa na análise da loja. |
 
 ## Pendentes
 | Decisão | Até quando | Quem |

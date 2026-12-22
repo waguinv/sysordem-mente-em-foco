@@ -29,6 +29,14 @@
       "expo-router",
       "expo-secure-store",
       [
+        "expo-notifications",
+        {
+          "color": "#2F6F62",
+          "icon": "./assets/images/android-icon-monochrome.png",
+          "enableRemoteNotifications": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#F4F1EA",

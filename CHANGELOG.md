@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-22 — Lembrete diário de check-in
+- Em Configurações, no app do celular: horário e dias (todos ou segunda a sexta).
+- O aviso não aparece no dia em que o check-in já foi feito, e para sozinho depois de 14 dias sem abrir o app.
+- Texto neutro na tela bloqueada. No navegador, a tela explica que o lembrete só existe no celular.
+
 ## 2026-12-22 — Exclusão de conta
 - Tela Configurações, com consentimentos e "Excluir minha conta".
 - Excluir pede a senha e uma confirmação; a conta é desativada na hora e os dados são apagados de vez em cerca de 7 dias.

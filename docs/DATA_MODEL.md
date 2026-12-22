@@ -114,7 +114,7 @@ Ids gerados no celular (UUID) são aceitos nas entidades criadas offline (check-
 - local_time
 - quiet_hours_start, quiet_hours_end
 - timezone
-Observação: o lembrete de check-in é agendado no celular; o servidor guarda a preferência só para restaurar em outro aparelho.
+Observação: o lembrete de check-in é agendado no celular; hoje a preferência fica só no aparelho. Esta tabela ainda não existe; entra com os lembretes pelo servidor (MVP 2).
 
 ## ReportExport (MVP 2)
 - id UUID

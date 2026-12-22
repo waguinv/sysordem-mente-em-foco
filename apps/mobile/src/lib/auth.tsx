@@ -3,6 +3,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 
 import { chamarApi, ErroApi } from "./api";
 import { limparFila } from "./fila";
+import { desligarLembrete } from "./lembrete";
 import { apagarRefreshToken, lerRefreshToken, salvarRefreshToken } from "./sessao";
 
 interface EstadoAuth {
@@ -98,6 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await apagarRefreshToken();
     // o que ficou na fila é desta pessoa: não pode ser enviado na conta de quem entrar depois
     await limparFila().catch(() => undefined);
+    await desligarLembrete().catch(() => undefined);
     acesso.current = null;
     setUsuario(null);
   }, []);
@@ -122,6 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // a conta já foi excluída: falha ao limpar o aparelho não pode parecer que a exclusão falhou
       await apagarRefreshToken().catch(() => undefined);
       await limparFila().catch(() => undefined);
+      await desligarLembrete().catch(() => undefined);
       acesso.current = null;
       setUsuario(null);
       return r;

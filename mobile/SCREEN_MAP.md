@@ -19,7 +19,7 @@ Cada tela tem um **código fixo** no padrão `MEF-MOD-NN` (padrão SysOrdem). C�
 | MEF-RET-01 | Retomada: protocolo guiado em três passos — `/retomada/[id]` | MVP 1 (feita) |
 | MEF-PAI-01 | Painel dos últimos 7 dias: resumo descritivo — `/painel` | MVP 1 (feita) |
 | MEF-AJU-01 | **Ajuda agora** (offline, também antes do login) | MVP 1 |
-| MEF-CFG-01 | Configurações: consentimentos e conta (lembretes depois) — `/configuracoes` | MVP 1 (feita, sem lembretes) |
+| MEF-CFG-01 | Configurações: lembrete diário, consentimentos e conta — `/configuracoes` | MVP 1 (feita) |
 | MEF-CFG-02 | Excluir conta, no app e como página pública — `/excluir-conta` | MVP 1 (feita) |
 | MEF-SUP-01 | Preciso de ajuda (chamado de suporte técnico para a Central) | MVP 1 |
 | MEF-SUP-02 | Meus chamados e respostas | MVP 1 |

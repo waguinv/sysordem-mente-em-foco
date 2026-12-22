@@ -9,6 +9,7 @@ import { Botao, Carregando, Mensagem, Paragrafo, Titulo } from "../components/ui
 import { ErroApi, mensagemDeErro } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { checkinDoDia, hojeDe, resumoNotas } from "../lib/checkins";
+import { renovarLembrete } from "../lib/lembrete";
 
 /** MEF-HOJ-01 — Hoje: check-in do dia, próxima ação do projeto principal e atalhos. */
 export default function Hoje() {
@@ -36,6 +37,13 @@ export default function Hoje() {
   useEffect(() => {
     if (usuario) void buscar();
   }, [usuario, buscar, fila.length]);
+
+  // renova os avisos do lembrete; com o check-in feito, o de hoje sai
+  const dono = usuario?.id ?? null;
+  const feito = hojeNaFila || doDia ? true : erro ? null : doDia === null ? false : undefined;
+  useEffect(() => {
+    if (dono && feito !== undefined) renovarLembrete(dono, dia, feito).catch(() => undefined);
+  }, [dono, dia, feito]);
 
   if (carregando) return <Carregando />;
   if (!usuario) return <Redirect href="/entrar" />;
