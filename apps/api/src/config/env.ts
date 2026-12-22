@@ -24,7 +24,17 @@ const envSchema = z.object({
     .enum(["true", "false"])
     .default("true")
     .transform((v) => v === "true"),
+  // E-mail de recuperação de senha: as quatro juntas ligam o envio; todas vazias deixam desligado.
+  SMTP_HOST: z.preprocess(vazioParaUndefined, z.string().optional()),
+  SMTP_PORT: z.preprocess(vazioParaUndefined, z.coerce.number().int().min(1).max(65535).default(587)),
+  SMTP_USER: z.preprocess(vazioParaUndefined, z.string().optional()),
+  SMTP_PASSWORD: z.preprocess(vazioParaUndefined, z.string().optional()),
+  EMAIL_FROM: z.preprocess(vazioParaUndefined, z.email().optional()),
+  /** Endereço público do app, usado nos links dos e-mails. */
+  APP_PUBLIC_URL: z.preprocess(vazioParaUndefined, z.url().default("https://mentefoco.sysordemsaude.com.br")),
 });
+
+const CAMPOS_EMAIL = ["SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "EMAIL_FROM"] as const;
 
 export type Env = z.infer<typeof envSchema>;
 
@@ -36,6 +46,13 @@ export function carregarEnv(fonte: NodeJS.ProcessEnv = process.env): Env {
   }
   if (r.data.NODE_ENV === "production" && /replace_with|exemplo|example/i.test(r.data.JWT_ACCESS_SECRET)) {
     throw new Error("Configuração inválida: JWT_ACCESS_SECRET ainda é o valor de exemplo");
+  }
+  const faltando = CAMPOS_EMAIL.filter((c) => !r.data[c]);
+  if (faltando.length > 0 && faltando.length < CAMPOS_EMAIL.length) {
+    throw new Error(`Configuração inválida: para ligar o e-mail falta preencher ${faltando.join(", ")}`);
+  }
+  if (r.data.NODE_ENV === "production" && !r.data.APP_PUBLIC_URL.startsWith("https://")) {
+    throw new Error("Configuração inválida: APP_PUBLIC_URL precisa começar com https:// em produção");
   }
   return r.data;
 }

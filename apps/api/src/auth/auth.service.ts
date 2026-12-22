@@ -7,7 +7,7 @@ import type {
   RedefinirSenhaEntrada,
   TokensResposta,
 } from "@mef/shared";
-import { HttpStatus, Inject, Injectable } from "@nestjs/common";
+import { HttpStatus, Inject, Injectable, Logger } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 
 import { AuditService } from "../audit/audit.service.js";
@@ -28,6 +28,8 @@ const REDEFINICAO_VALIDADE_MIN = 30;
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger("Auth");
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
@@ -126,8 +128,11 @@ export class AuthService {
     await this.audit.registrar("logout", { userId: sessao.userId });
   }
 
-  /** Sempre responde igual, exista ou não a conta. */
+  /** Sempre responde igual, exista ou não a conta. Sem e-mail configurado, avisa qualquer pessoa do mesmo jeito. */
   async esqueciSenha(dados: EsqueciSenhaEntrada): Promise<void> {
+    if (!this.email.disponivel) {
+      throw erroApi(HttpStatus.SERVICE_UNAVAILABLE, "email_unavailable", "A recuperação de senha por e-mail ainda não está disponível. Tente mais tarde.");
+    }
     const user = await this.prisma.user.findUnique({ where: { email: dados.email } });
     if (!user || user.deletionRequestedAt) return;
     const token = novoTokenOpaco();
@@ -135,21 +140,29 @@ export class AuthService {
       data: { userId: user.id, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + REDEFINICAO_VALIDADE_MIN * 60_000) },
     });
     await this.audit.registrar("password_reset_requested", { userId: user.id });
-    await this.email.enviarRedefinicaoSenha(user.email, `mef://redefinir-senha?token=${token}`);
+    // depois do "#" o navegador não manda nada ao servidor: o token não aparece nos registros de acesso
+    const link = `${this.env.APP_PUBLIC_URL.replace(/\/+$/, "")}/redefinir-senha#token=${token}`;
+    // não espera o envio: a demora revelaria que a conta existe
+    void this.email.enviarRedefinicaoSenha(user.email, link, REDEFINICAO_VALIDADE_MIN).catch(() => {
+      this.logger.error("e-mail de redefinição de senha não enviado");
+    });
   }
 
   async redefinirSenha(dados: RedefinirSenhaEntrada): Promise<void> {
-    const registro = await this.prisma.passwordResetToken.findUnique({ where: { tokenHash: hashToken(dados.token) } });
-    if (!registro || registro.usedAt || registro.expiresAt <= new Date()) {
-      throw erroApi(HttpStatus.UNPROCESSABLE_ENTITY, "reset_token_invalid", "Este link expirou ou já foi usado. Peça um novo.");
-    }
+    const invalido = erroApi(HttpStatus.UNPROCESSABLE_ENTITY, "reset_token_invalid", "Este link expirou ou já foi usado. Peça um novo.");
+    const registro = await this.prisma.passwordResetToken.findUnique({ where: { tokenHash: hashToken(dados.token) }, include: { user: true } });
+    if (!registro || registro.usedAt || registro.expiresAt <= new Date() || registro.user.deletionRequestedAt) throw invalido;
     const passwordHash = await gerarHashSenha(dados.password);
-    await this.prisma.$transaction([
-      this.prisma.passwordResetToken.update({ where: { id: registro.id }, data: { usedAt: new Date() } }),
-      this.prisma.user.update({ where: { id: registro.userId }, data: { passwordHash } }),
-      // nova senha encerra todas as sessões abertas
-      this.prisma.session.updateMany({ where: { userId: registro.userId, revokedAt: null }, data: { revokedAt: new Date() } }),
-    ]);
+    await this.prisma.$transaction(async (tx) => {
+      const agora = new Date();
+      // dois usos ao mesmo tempo: só um encontra o link ainda sem uso
+      const usado = await tx.passwordResetToken.updateMany({ where: { id: registro.id, usedAt: null }, data: { usedAt: agora } });
+      if (usado.count === 0) throw invalido;
+      await tx.user.update({ where: { id: registro.userId }, data: { passwordHash } });
+      // nova senha encerra as sessões abertas e os outros links pedidos antes
+      await tx.passwordResetToken.updateMany({ where: { userId: registro.userId, usedAt: null }, data: { usedAt: agora } });
+      await tx.session.updateMany({ where: { userId: registro.userId, revokedAt: null }, data: { revokedAt: agora } });
+    });
     await this.audit.registrar("password_reset_completed", { userId: registro.userId });
   }
 

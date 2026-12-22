@@ -198,6 +198,9 @@ importers:
       dotenv:
         specifier: ^18.0.10
         version: 18.0.10
+      nodemailer:
+        specifier: 10.6.8
+        version: 10.6.8
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
@@ -5483,6 +5486,10 @@ packages:
   node-releases@2.0.70:
     resolution: {integrity: sha512-y/7KPRPlbPTIQqq+nXYiP3FPcnKP/9jGrMDENgjy72T2S6XhtnSjry0wbQhi7h/CR5BuR5Q4gN7zURnq9BEWIA==}
     engines: {node: '>=18'}
+
+  nodemailer@10.6.8:
+    resolution: {integrity: sha512-Z4WeCSM29G73P3h4ootS2M78AmFIqj5Th4mPT4oiJCZQr+UARQjS41qrqVGvdnt6roD341TXliqT0tuqD1Gg1A==}
+    engines: {node: '>=20.0.0'}
 
   normalize-path@3.0.0:
     resolution: {integrity: sha512-6eZs5Ls3WtCisHWp9S2GUy8dqkpGi4BVSz3GaqiE6ezub0512ESztXUwUB6C6IKbQkY2Pnb/mD4WYojCRwcwLA==}
@@ -13057,6 +13064,8 @@ snapshots:
   node-int64@0.4.0: {}
 
   node-releases@2.0.70: {}
+
+  nodemailer@10.6.8: {}
 
   normalize-path@3.0.0: {}
 

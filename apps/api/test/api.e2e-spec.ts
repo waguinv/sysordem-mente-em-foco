@@ -149,12 +149,13 @@ describe("sessões (refresh com rotação)", () => {
   });
 });
 
-describe("recuperação de senha", () => {
-  it("responde igual para conta existente e inexistente", async () => {
+describe("recuperação de senha sem e-mail configurado", () => {
+  it("avisa que não está disponível, exista ou não a conta", async () => {
     await http.post("/api/v1/auth/register").send(cadastro("rec@exemplo.com")).expect(201);
-    const a = await http.post("/api/v1/auth/password/forgot").send({ email: "rec@exemplo.com" }).expect(202);
-    const b = await http.post("/api/v1/auth/password/forgot").send({ email: "nao-existe@exemplo.com" }).expect(202);
-    expect(a.body).toEqual(b.body);
+    const a = await http.post("/api/v1/auth/password/forgot").send({ email: "rec@exemplo.com" }).expect(503);
+    const b = await http.post("/api/v1/auth/password/forgot").send({ email: "nao-existe@exemplo.com" }).expect(503);
+    expect(a.body.code).toBe("email_unavailable");
+    expect(b.body.message).toBe(a.body.message);
   });
 
   it("token inválido é recusado", async () => {

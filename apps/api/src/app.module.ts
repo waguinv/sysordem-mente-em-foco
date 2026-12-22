@@ -12,7 +12,7 @@ import { CheckinController, ConsentController } from "./checkin/checkin.controll
 import { CheckinService } from "./checkin/checkin.service.js";
 import { ConsentService } from "./checkin/consent.service.js";
 import { SyncController } from "./checkin/sync.controller.js";
-import { EmailSender, EmailSenderDesligado } from "./auth/email.sender.js";
+import { criarEmailSender, EmailSender } from "./auth/email.sender.js";
 import { ErrorFilter } from "./common/error.filter.js";
 import { ENV, type Env } from "./config/env.js";
 import { DashboardController } from "./dashboard/dashboard.controller.js";
@@ -64,7 +64,7 @@ export function criarAppModule(env: Env) {
       ObstaclesService,
       DashboardService,
       AccountDeletionService,
-      { provide: EmailSender, useClass: EmailSenderDesligado },
+      { provide: EmailSender, useFactory: () => criarEmailSender(env) },
       { provide: APP_GUARD, useClass: ThrottlerGuard },
       { provide: APP_FILTER, useClass: ErrorFilter },
     ],

@@ -22,6 +22,7 @@ export const TELAS: readonly Tela[] = [
   T("AUT-01", "/entrar", "Entrar", "Acesso"),
   T("AUT-02", "/cadastro", "Criar conta", "Acesso"),
   T("AUT-03", "/recuperar-senha", "Recuperar senha", "Acesso"),
+  T("AUT-04", "/redefinir-senha", "Criar nova senha", "Acesso"),
   T("AJU-01", "/ajuda-agora", "Ajuda agora", "Ajuda"),
   T("HOJ-01", "/hoje", "Hoje", "Hoje"),
   T("CON-01", "/consentimentos", "Consentimentos", "Consentimentos"),

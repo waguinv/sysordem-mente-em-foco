@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { conferirSenha, gerarHashSenha, HASH_FALSO } from "./auth/password.js";
 import { hashToken, novoTokenOpaco } from "./auth/token.js";
 import { Cifra } from "./checkin/cifra.js";
+import { criarEmailSender } from "./auth/email.sender.js";
 import { carregarEnv } from "./config/env.js";
 import { assinar, conferirAssinatura } from "./support/central-signature.js";
 import { classificarResposta, esperaReenvio } from "./support/support.service.js";
@@ -124,5 +125,25 @@ describe("criptografia das observações", () => {
     expect(() => new Cifra("curta")).toThrow(/NOTES_ENCRYPTION_KEY/);
     expect(() => carregarEnv({ DATABASE_URL: "postgresql://x", JWT_ACCESS_SECRET: "a".repeat(40) })).toThrow(/NOTES_ENCRYPTION_KEY/);
     expect(() => carregarEnv({ DATABASE_URL: "postgresql://x", JWT_ACCESS_SECRET: "a".repeat(40), NOTES_ENCRYPTION_KEY: "zz-valor" })).not.toThrow(/zz-valor/);
+  });
+});
+
+describe("configuração do e-mail", () => {
+  const base = { DATABASE_URL: "postgresql://x", JWT_ACCESS_SECRET: "x".repeat(32), NOTES_ENCRYPTION_KEY: "1f".repeat(32) };
+  const smtp = { SMTP_HOST: "smtp.exemplo.com", SMTP_USER: "u", SMTP_PASSWORD: "p", EMAIL_FROM: "nao-responda@exemplo.com" };
+
+  it("vazia sobe com o envio desligado; completa liga", () => {
+    const vazia = carregarEnv({ ...base, SMTP_HOST: "", SMTP_PORT: "", SMTP_USER: "", SMTP_PASSWORD: "", EMAIL_FROM: "", APP_PUBLIC_URL: "" });
+    expect(criarEmailSender(vazia).disponivel).toBe(false);
+    expect(vazia.APP_PUBLIC_URL).toBe("https://mentefoco.sysordemsaude.com.br");
+    expect(criarEmailSender(carregarEnv({ ...base, ...smtp })).disponivel).toBe(true);
+  });
+
+  it("pela metade, diz o que falta sem mostrar valores", () => {
+    expect(() => carregarEnv({ ...base, ...smtp, SMTP_PASSWORD: "" })).toThrow(/falta preencher SMTP_PASSWORD$/);
+  });
+
+  it("em produção, o link do e-mail precisa ser https", () => {
+    expect(() => carregarEnv({ ...base, NODE_ENV: "production", APP_PUBLIC_URL: "http://exemplo.com" })).toThrow(/https/);
   });
 });

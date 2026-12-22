@@ -8,6 +8,7 @@ Cada tela tem um **código fixo** no padrão `MEF-MOD-NN` (padrão SysOrdem). C�
 | MEF-AUT-01 | Login | MVP 1 |
 | MEF-AUT-02 | Cadastro (com confirmação de 18+) | MVP 1 |
 | MEF-AUT-03 | Recuperar senha | MVP 1 |
+| MEF-AUT-04 | Criar nova senha, aberta pelo link do e-mail — `/redefinir-senha` | MVP 1 (feita) |
 | MEF-CON-01 | Consentimentos (registros de bem-estar; aceitar e retirar) — `/consentimentos` | MVP 1 (feita) |
 | MEF-HOJ-01 | Hoje: check-in do dia, próxima ação e projeto principal | MVP 1 |
 | MEF-CHK-01 | Check-in: foco, disposição, emoção, sono, execução, nota opcional — `/checkin` | MVP 1 (feita) |
