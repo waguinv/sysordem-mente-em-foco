@@ -76,6 +76,7 @@ export default function Hoje() {
       )}
       <ProximaAcao />
       <Botao titulo="Projetos" variante="secundaria" onPress={() => router.push("/projetos")} />
+      <Botao titulo="Painel de 7 dias" variante="secundaria" onPress={() => router.push("/painel")} />
       <Botao titulo="Histórico" variante="secundaria" onPress={() => router.push("/historico")} />
       <Botao titulo="Meus consentimentos" variante="texto" onPress={() => router.push("/consentimentos")} />
       <Paragrafo suave>Teve algum problema com o app? Fale com o suporte.</Paragrafo>

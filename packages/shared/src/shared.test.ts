@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   cadastroSchema,
   dataLocalHoje,
+  contar,
   descreverHorario,
+  diaDaSemana,
+  media,
   horarioDaOpcao,
   lerDataBr,
   ordenarTarefas,
@@ -226,5 +229,18 @@ describe("retomada", () => {
     const t = { id: "a", status: "blocked" as const, priority: "high" as const, dueDate: null, createdAt: "2026-12-01T00:00:00Z" };
     expect(proximaTarefa([{ ...t, resumeAt: "2026-12-22T18:00:00Z" }])).toBeNull();
     expect(proximaTarefa([t])?.id).toBe("a");
+  });
+});
+
+describe("painel", () => {
+  it("dia sem registro não puxa a média para baixo", () => {
+    expect(media([5, null, 2, null])).toBe(3.5);
+    expect(media([null, null])).toBeNull();
+    expect(media([3, 3, 4])).toBe(3.3);
+  });
+
+  it("conta na ordem oficial e nomeia o dia da semana", () => {
+    expect(contar(["a", "b", "c"], ["c", "a", "c"])).toEqual([{ value: "a", count: 1 }, { value: "c", count: 2 }]);
+    expect(diaDaSemana("2026-12-22")).toBe("ter");
   });
 });

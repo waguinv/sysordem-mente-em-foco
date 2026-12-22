@@ -17,7 +17,7 @@ Cada tela tem um **código fixo** no padrão `MEF-MOD-NN` (padrão SysOrdem). C�
 | MEF-PRO-02 | Projeto: detalhe e tarefas — `/projetos/[id]` | MVP 1 (feita) |
 | MEF-PRO-03 | Tarefa: próxima ação, situação, prioridade, prazo, o que já travou e exclusão — `/projetos/tarefa/[id]` | MVP 1 (feita) |
 | MEF-RET-01 | Retomada: protocolo guiado em três passos — `/retomada/[id]` | MVP 1 (feita) |
-| MEF-PAI-01 | Painel: tendências descritivas | MVP 1 |
+| MEF-PAI-01 | Painel dos últimos 7 dias: resumo descritivo — `/painel` | MVP 1 (feita) |
 | MEF-AJU-01 | **Ajuda agora** (offline, também antes do login) | MVP 1 |
 | MEF-CFG-01 | Configurações: lembretes, privacidade, dados | MVP 1 |
 | MEF-CFG-02 | Excluir conta (confirmação reforçada) | MVP 1 |

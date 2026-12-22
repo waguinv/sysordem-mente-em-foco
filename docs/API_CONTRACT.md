@@ -47,7 +47,7 @@ A documentação completa (OpenAPI/Swagger) será gerada a partir do código na 
 - `POST /sync` — recebe `{items: [{entity: "checkin", op: "upsert"|"delete", id, clientUpdatedAt, data}]}` (até 50 por vez), aplica cada um de forma idempotente e devolve `{results: [{id, status, code?, checkin?}]}` com `applied`, `conflict_server_newer` ou `rejected` (ex.: `consent_required`, `date_in_future`, `checkin_id_conflict`). Um item recusado não impede os outros. Não repete o cartão de ajuda (o aparelho já mostrou na hora do registro).
 
 ## Painel
-- `GET /dashboard?period=7d|30d|90d` — médias e contagens descritivas, sem rótulos clínicos.
+- `GET /dashboard?period=7d` — médias e contagens descritivas dos últimos 7 dias no fuso da pessoa, sem rótulos clínicos nem textos livres. `30d` e `90d` respondem 422 até existir o plano Premium.
 
 ## Lembretes e aparelhos
 - `GET|PUT /preferences/reminders`

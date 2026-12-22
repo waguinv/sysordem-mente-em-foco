@@ -6,3 +6,4 @@ export * from "./suporte.js";
 export * from "./checkin.js";
 export * from "./projetos.js";
 export * from "./retomada.js";
+export * from "./painel.js";

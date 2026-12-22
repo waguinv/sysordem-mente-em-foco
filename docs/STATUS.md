@@ -32,8 +32,11 @@
 - Cartão de ajuda também para nomes de projeto, tarefa e próxima ação.
 
 - Retomada (MEF-RET-01): o que travou → passo pequeno → quando voltar; aviso na tela Hoje; histórico do que travou na tarefa, com exclusão; descrição criptografada; consentimento versão 2.
+- Painel de 7 dias (MEF-PAI-01): foco e disposição por dia, médias, contagens, tarefas concluídas, retomadas e o que travou.
 
 ## Verificado
+- No ar em 2026-12-22, conferido pelo `/versao.json`: projetos e tarefas (`d8f2384`) e retomada (`d5b1ee9`).
+- Painel (2026-12-22): 26 testes no pacote compartilhado, 56 de integração na API (4 novos), 34 no app (3 novos). Quebradas de propósito: o isolamento entre pessoas e o dia no fuso da pessoa; 2 testes falharam; restauradas. Sem migração. Aberto no navegador em tamanho de celular, com dados locais.
 - Retomada (2026-12-22): 24 testes no pacote compartilhado, 15 unitários e 52 de integração na API (6 novos), 31 no app (3 novos). Quebradas de propósito: versão do consentimento, isolamento, reenvio antigo, criptografia e fechamento do obstáculo; 5 testes falharam; restauradas, tudo passou. Migração aplicada do zero e sobre o banco local, sem diferença para o modelo.
 - No navegador em tamanho de celular, com API e banco locais: travar → consentimento → três passos → retomada marcada em Hoje → chegada do horário (adiantado no banco) → retomar → apagar o registro. No banco a descrição ficou cifrada.
 - Projetos e tarefas (2026-12-22): 21 testes no pacote compartilhado, 15 unitários e 46 de integração na API (13 novos: isolamento entre pessoas, principal único com pedidos simultâneos, reenvio sem duplicar, exclusão definitiva, auditoria sem o nome, travas no próprio banco), 28 no app (6 novos). Quebradas de propósito: o isolamento das tarefas, a trava de pedidos simultâneos e a data da primeira conclusão; 3 testes falharam, um para cada; restauradas, tudo passou.
@@ -62,7 +65,7 @@
 - App não foi aberto num celular de verdade nem nos apps das lojas; cadastro, login e check-in **no ar** não foram testados (não criei conta em produção).
 - Fila no celular de verdade (Keychain/Keystore) não foi testada num aparelho; o iOS antigo recusava valores acima de ~2 KB e uma observação longa com acentos pode passar disso. Na web a fila se perde ao recarregar a página.
 - Edição e exclusão pelo histórico ainda exigem internet (só o check-in do dia funciona sem conexão).
-- Histórico em calendário e painel de tendências ainda não existem.
+- Histórico em calendário e painel de 30/90 dias (Premium) ainda não existem.
 - Lista de expressões do protocolo de risco e texto do consentimento continuam RASCUNHO (revisão profissional e jurídica pendentes).
 - Envio de e-mail de recuperação de senha não existe (sem provedor); o pedido é registrado sem envio.
 - Contrato com a Central: `tenant` do chamado usa o próprio usuário (venda direta) — alinhar com a Central.
@@ -76,7 +79,7 @@
 - O contrato `sysordem.product.admin/v1` foi lido só pelo resumo da Central; as rotas exatas precisam ser conferidas no contrato oficial antes de implementar. O contrato de suporte (`CENTRAL_CONTRACT.md` do sysordem-mobile) também não foi lido na íntegra.
 
 ## Próximo passo
-Fase 1: painel de 7 dias (MEF-PAI-01); depois lembrete diário no celular e exclusão de conta. Pendências paralelas: provedor de e-mail, sessão na web ao recarregar, integração com a Central.
+Fase 1: exclusão de conta pelo app e página web de exclusão (MEF-CFG-01 e MEF-CFG-02); depois lembrete diário no celular. Pendências paralelas: provedor de e-mail, sessão na web ao recarregar, integração com a Central.
 
 ## Pendências do dono
 Ver `DECISOES.md`, seção "Pendentes".

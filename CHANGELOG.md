@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-22 — Painel de 7 dias
+- Foco e disposição por dia, com a média dos dias registrados; dia sem check-in não conta como zero.
+- Contagem de como a pessoa se sentiu, sono, execução, tarefas concluídas, retomadas e o que travou.
+- O painel só resume os registros; não faz avaliação de saúde.
+
 ## 2026-12-22 — Retomada
 - Botão "Travei nesta tarefa": em três passos, a pessoa diz o que travou, escolhe um passo pequeno e quando voltar.
 - A tela Hoje mostra a retomada marcada e, na hora, o botão "Retomar agora".
