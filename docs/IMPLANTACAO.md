@@ -82,6 +82,29 @@ sudo ./instalar_atualizacao_automatica.sh
 - Os cenários acima são ensaiados no CI (`infra/deploy/testes/ensaio_atualizacao.sh`), assim como a implantação
   completa num Linux limpo.
 
+## Ligar o e-mail de recuperação de senha
+Sem isto o app avisa que a recuperação ainda não está disponível. Todos os comandos são **no terminal do servidor**.
+
+1. No provedor de e-mail escolhido, cadastre o domínio do remetente e crie no DNS os registros SPF e DKIM que ele indicar. Sem eles, as mensagens caem no spam.
+2. Desligue no provedor o rastreamento de cliques: ele troca o link do e-mail por outro, que passa pelos servidores dele e guarda o código de troca de senha.
+3. Abra o arquivo de segredos:
+```bash
+sudo nano /opt/mente-em-foco/infra/deploy/.env.producao
+```
+4. Acrescente as linhas abaixo com os dados do provedor (senha entre aspas simples). Nunca envie a senha por chat, e-mail ou Git.
+```
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_USER=
+SMTP_PASSWORD=
+EMAIL_FROM=
+```
+5. Aplique (faz backup antes, como toda implantação). Se faltar algum campo, a API não sobe e o registro diz qual:
+```bash
+cd /opt/mente-em-foco/infra/deploy && sudo ./implantar.sh
+```
+6. No app, toque em "Esqueci minha senha" com a sua conta e confira se o e-mail chega fora do spam e se o link troca a senha.
+
 ## Consultas úteis
 
 ```bash

@@ -44,11 +44,13 @@ Registro curto das decisões. Mudar uma decisão = nova linha explicando o porqu
 | 2026-12-22 | Lembrete diário: um aviso por dia, com horário e escolha de dias; não avisa se o check-in já foi feito e para após 14 dias sem abrir o app. O "silêncio" é atendido por essas escolhas, sem uma faixa de horário separada. | Não ser insistente; com um só aviso, no horário que a pessoa escolheu, a faixa de silêncio não acrescenta nada. |
 | 2026-12-22 | O horário do lembrete é aproximado no Android (sem pedir a permissão de alarme exato). | Alguns minutos de diferença não atrapalham, e a permissão extra pesa na análise da loja. |
 | 2026-12-22 | No celular, nome, e-mail, id e fuso de quem está com a conta aberta ficam no armazenamento seguro do aparelho. | Sem isso o app não abre sem internet. São apagados ao sair, excluir a conta ou perder a sessão. |
+| 2026-12-22 | E-mail por SMTP padrão, configurado só no servidor (`SMTP_*`, `EMAIL_FROM`). | Serve para qualquer provedor e permite trocar sem mudar o app. O link leva o token depois do `#`, para não aparecer nos registros de acesso. |
 
 ## Pendentes
 | Decisão | Até quando | Quem |
 |---|---|---|
 | Atualização automática e aviso de versão ligados desde o início? (padrão SysOrdem: sim) | Fase 0 | Dono |
+| Provedor de e-mail e endereço do remetente | Antes de abrir para usuários | Dono |
 | Protocolo de risco validado por profissional de saúde mental | Antes da Fase 2 | Dono + profissional |
 | Provedor de IA de produção e país de processamento | Antes da Fase 2 | Dono |
 | Encarregado de dados (DPO) e canal de contato | Antes do lançamento | Dono |

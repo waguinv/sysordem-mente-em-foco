@@ -9,7 +9,7 @@ A documentação completa (OpenAPI/Swagger) será gerada a partir do código na 
 - `POST /auth/login`
 - `POST /auth/refresh`
 - `POST /auth/logout`
-- `POST /auth/password/forgot` (resposta sempre igual, exista ou não o e-mail)
+- `POST /auth/password/forgot` (resposta sempre igual, exista ou não o e-mail; 503 `email_unavailable` para todos enquanto o servidor não tem e-mail configurado)
 - `POST /auth/password/reset` (token + nova senha; revoga todas as sessões)
 
 ## Consentimentos e perfil

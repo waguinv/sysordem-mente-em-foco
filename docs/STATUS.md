@@ -38,6 +38,7 @@
 - Instalador de teste para Android gerado pelo GitHub (`.github/workflows/android-teste.yml`), com roteiro em `TESTE_NO_ANDROID.md`.
 
 ## Verificado
+- Recuperação de senha por e-mail (2026-12-22): testes com servidor de e-mail simulado e banco no GitHub; três regras quebradas de propósito (uso duplo do link, links antigos, demora que revela a conta) foram acusadas. A recusa de link de conta em exclusão tem duas proteções; retirar só uma não é acusado.
 - Abrir o app sem internet (2026-12-22, `c174c67`): 54 testes do app; quatro regras quebradas de propósito foram acusadas. No Android 14 simulado, com API e banco próprios: conta criada, lembrete recebido, app fechado e aberto em modo avião com a conta aberta, check-in guardado e enviado sozinho ao banco quando a internet voltou.
 - No ar em 2026-12-22, conferido pelo `/versao.json`: lembrete diário (`b89b209`).
 - Instalador Android `030ae08` (2026-12-22): compilado no GitHub, íntegro, apontando para o servidor de produção, sem cópia automática (`allowBackup` desligado) e sem permissão de arquivos; no Android 14 simulado o app abriu, mostrou a tela inicial e continuou aberto.
@@ -83,7 +84,7 @@
 - Edição e exclusão pelo histórico ainda exigem internet (só o check-in do dia funciona sem conexão).
 - Histórico em calendário e painel de 30/90 dias (Premium) ainda não existem.
 - Lista de expressões do protocolo de risco e texto do consentimento continuam RASCUNHO (revisão profissional e jurídica pendentes).
-- Envio de e-mail de recuperação de senha não existe (sem provedor); o pedido é registrado sem envio.
+- Recuperação de senha: nenhum e-mail de verdade foi enviado ainda; falta escolher o provedor e preencher `SMTP_*` no servidor. Até lá o app avisa que não está disponível.
 - Contrato com a Central: `tenant` do chamado usa o próprio usuário (venda direta) — alinhar com a Central.
 - Integração com a Central no ar: `SUPPORT_CENTRAL_URL` e `SUPPORT_CENTRAL_SECRET` ainda vazios no servidor; chamados ficam na fila até configurar.
 - Cópia do `.env.producao` e dos backups fora do servidor: a fazer pelo dono.
@@ -95,7 +96,7 @@
 - O contrato `sysordem.product.admin/v1` foi lido só pelo resumo da Central; as rotas exatas precisam ser conferidas no contrato oficial antes de implementar. O contrato de suporte (`CENTRAL_CONTRACT.md` do sysordem-mobile) também não foi lido na íntegra.
 
 ## Próximo passo
-Fase 1: o dono segue o roteiro de `TESTE_NO_ANDROID.md` no celular; em paralelo, a recuperação de senha por e-mail (em andamento). Pendências paralelas: provedor de e-mail, sessão na web ao recarregar, integração com a Central.
+Fase 1: o dono segue o roteiro de `TESTE_NO_ANDROID.md` no celular; em paralelo, o dono escolhe o provedor de e-mail e o configura no servidor (`IMPLANTACAO.md`). Pendências paralelas: sessão na web ao recarregar, integração com a Central.
 
 ## Pendências do dono
 Ver `DECISOES.md`, seção "Pendentes".
