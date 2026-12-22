@@ -4,7 +4,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import { chamarApi, ErroApi } from "./api";
 import { limparFila } from "./fila";
 import { desligarLembrete } from "./lembrete";
-import { apagarRefreshToken, lerRefreshToken, salvarRefreshToken } from "./sessao";
+import { apagarSessao, lerRefreshToken, lerUsuarioGuardado, salvarRefreshToken, salvarUsuarioGuardado } from "./sessao";
 
 interface EstadoAuth {
   carregando: boolean;
@@ -20,20 +20,8 @@ interface EstadoAuth {
 
 const AuthContext = createContext<EstadoAuth | null>(null);
 
-/** Troca o refresh guardado por uma sessão nova; null se não houver sessão válida. */
-async function restaurarSessao(): Promise<{ accessToken: string; usuario: UsuarioResposta } | null> {
-  const refresh = await lerRefreshToken();
-  if (!refresh) return null;
-  try {
-    const t = await chamarApi<TokensResposta>("/auth/refresh", { method: "POST", body: { refreshToken: refresh } });
-    await salvarRefreshToken(t.refreshToken);
-    const usuario = await chamarApi<UsuarioResposta>("/me", { token: t.accessToken });
-    return { accessToken: t.accessToken, usuario };
-  } catch (e) {
-    if (e instanceof ErroApi && e.status === 401) await apagarRefreshToken();
-    return null;
-  }
-}
+const mesmoUsuario = (a: UsuarioResposta | null, b: UsuarioResposta): boolean =>
+  a !== null && a.id === b.id && a.email === b.email && a.displayName === b.displayName && a.timezone === b.timezone;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [carregando, setCarregando] = useState(true);
@@ -41,47 +29,80 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // token de acesso só na memória; o refresh fica no armazenamento seguro
   const acesso = useRef<string | null>(null);
 
-  const aplicarTokens = useCallback(async (t: TokensResposta) => {
-    acesso.current = t.accessToken;
-    await salvarRefreshToken(t.refreshToken);
-    setUsuario(await chamarApi<UsuarioResposta>("/me", { token: t.accessToken }));
+  // muda ao entrar e ao sair: uma renovação que começou antes não pode reabrir a conta de quem já saiu
+  const geracao = useRef(0);
+  const renovacao = useRef<Promise<boolean> | null>(null);
+
+  const definirUsuario = useCallback(async (u: UsuarioResposta) => {
+    setUsuario((atual) => (mesmoUsuario(atual, u) ? atual : u));
+    await salvarUsuarioGuardado(u);
   }, []);
 
+  const aplicarTokens = useCallback(
+    async (t: TokensResposta) => {
+      geracao.current++;
+      acesso.current = t.accessToken;
+      await salvarRefreshToken(t.refreshToken);
+      await definirUsuario(await chamarApi<UsuarioResposta>("/me", { token: t.accessToken }));
+    },
+    [definirUsuario],
+  );
+
+  /** false: não há sessão válida. Sem internet ou servidor fora: lança o erro e a conta continua aberta. */
   const renovar = useCallback(async (): Promise<boolean> => {
+    const minha = geracao.current;
     const refresh = await lerRefreshToken();
     if (!refresh) return false;
+    let t: TokensResposta;
     try {
-      const t = await chamarApi<TokensResposta>("/auth/refresh", { method: "POST", body: { refreshToken: refresh } });
-      await aplicarTokens(t);
-      return true;
+      t = await chamarApi<TokensResposta>("/auth/refresh", { method: "POST", body: { refreshToken: refresh } });
     } catch (e) {
-      if (e instanceof ErroApi && e.status === 401) {
-        await apagarRefreshToken();
+      if (!(e instanceof ErroApi && e.status === 401)) throw e;
+      if (minha === geracao.current) {
+        await apagarSessao();
         acesso.current = null;
         setUsuario(null);
       }
       return false;
     }
-  }, [aplicarTokens]);
+    if (minha !== geracao.current) {
+      await chamarApi("/auth/logout", { method: "POST", body: { refreshToken: t.refreshToken } }).catch(() => undefined);
+      return false;
+    }
+    acesso.current = t.accessToken;
+    await salvarRefreshToken(t.refreshToken);
+    const u = await chamarApi<UsuarioResposta>("/me", { token: t.accessToken }).catch(() => null);
+    if (u && minha === geracao.current) await definirUsuario(u);
+    return true;
+  }, [definirUsuario]);
 
-  // ao abrir o app: tenta restaurar a sessão guardada; o estado só muda quando a resposta chega
+  /** Uma renovação por vez: usar o mesmo token duas vezes faz o servidor encerrar a sessão por segurança. */
+  const renovarUmaVez = useCallback((): Promise<boolean> => {
+    renovacao.current ??= renovar().finally(() => {
+      renovacao.current = null;
+    });
+    return renovacao.current;
+  }, [renovar]);
+
+  // Ao abrir o app: mostra a conta guardada na hora, com ou sem internet. A sessão é renovada na primeira
+  // chamada; se o servidor disser que ela acabou, o app volta para a tela de entrada.
   useEffect(() => {
     let ativo = true;
-    restaurarSessao()
-      .then((r) => {
-        if (!ativo) return;
-        if (r) {
-          acesso.current = r.accessToken;
-          setUsuario(r.usuario);
-        }
-      })
+    async function abrir() {
+      const [refresh, guardado] = await Promise.all([lerRefreshToken(), lerUsuarioGuardado()]);
+      if (!ativo || !refresh) return;
+      if (guardado) setUsuario(guardado);
+      else await renovarUmaVez();
+    }
+    abrir()
+      .catch(() => undefined)
       .finally(() => {
         if (ativo) setCarregando(false);
       });
     return () => {
       ativo = false;
     };
-  }, []);
+  }, [renovarUmaVez]);
 
   const entrar = useCallback(
     async (dados: LoginEntrada) => aplicarTokens(await chamarApi<TokensResposta>("/auth/login", { method: "POST", body: dados })),
@@ -94,9 +115,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const sair = useCallback(async () => {
+    geracao.current++;
     const refresh = await lerRefreshToken();
     if (refresh) await chamarApi("/auth/logout", { method: "POST", body: { refreshToken: refresh } }).catch(() => undefined);
-    await apagarRefreshToken();
+    await apagarSessao();
     // o que ficou na fila é desta pessoa: não pode ser enviado na conta de quem entrar depois
     await limparFila().catch(() => undefined);
     await desligarLembrete().catch(() => undefined);
@@ -106,23 +128,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const chamar = useCallback(
     async <T,>(caminho: string, opcoes: { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown } = {}): Promise<T> => {
+      if (!acesso.current) await renovarUmaVez();
       try {
         return await chamarApi<T>(caminho, { ...opcoes, token: acesso.current });
       } catch (e) {
-        if (e instanceof ErroApi && e.status === 401 && (await renovar())) {
+        if (e instanceof ErroApi && e.status === 401 && (await renovarUmaVez())) {
           return chamarApi<T>(caminho, { ...opcoes, token: acesso.current });
         }
         throw e;
       }
     },
-    [renovar],
+    [renovarUmaVez],
   );
 
   const excluirConta = useCallback(
     async (senha: string) => {
       const r = await chamar<ExclusaoResposta>("/me", { method: "DELETE", body: { password: senha } });
       // a conta já foi excluída: falha ao limpar o aparelho não pode parecer que a exclusão falhou
-      await apagarRefreshToken().catch(() => undefined);
+      geracao.current++;
+      await apagarSessao().catch(() => undefined);
       await limparFila().catch(() => undefined);
       await desligarLembrete().catch(() => undefined);
       acesso.current = null;
