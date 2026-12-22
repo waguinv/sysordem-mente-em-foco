@@ -7,3 +7,4 @@ export * from "./checkin.js";
 export * from "./projetos.js";
 export * from "./retomada.js";
 export * from "./painel.js";
+export * from "./conta.js";

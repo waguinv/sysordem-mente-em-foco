@@ -33,6 +33,8 @@ export const TELAS: readonly Tela[] = [
   T("PRO-03", "/projetos/tarefa/[id]", "Tarefa", "Projetos"),
   T("RET-01", "/retomada/[id]", "Retomada", "Retomada"),
   T("PAI-01", "/painel", "Painel de 7 dias", "Painel"),
+  T("CFG-01", "/configuracoes", "Configurações", "Configurações"),
+  T("CFG-02", "/excluir-conta", "Excluir conta", "Configurações"),
   T("SUP-01", "/suporte", "Preciso de ajuda", "Suporte"),
   T("SUP-02", "/suporte/chamados", "Meus chamados", "Suporte"),
   T("ERR-01", null, "Erro inesperado", "Erro"),

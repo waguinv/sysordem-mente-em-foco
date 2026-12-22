@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-22 — Exclusão de conta
+- Tela Configurações, com consentimentos e "Excluir minha conta".
+- Excluir pede a senha e uma confirmação; a conta é desativada na hora e os dados são apagados de vez em cerca de 7 dias.
+- Página pública `/excluir-conta`, para pedir a exclusão sem abrir o app.
+- Conta excluída perde o acesso na hora em todos os aparelhos.
+
 ## 2026-12-22 — Painel de 7 dias
 - Foco e disposição por dia, com a média dos dias registrados; dia sem check-in não conta como zero.
 - Contagem de como a pessoa se sentiu, sono, execução, tarefas concluídas, retomadas e o que travou.

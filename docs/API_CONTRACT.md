@@ -18,7 +18,8 @@ A documentação completa (OpenAPI/Swagger) será gerada a partir do código na 
 - `GET /me/consents` (consentimentos de finalidade sensível ativos, com a versão do texto)
 - `PUT /me/consents` (`{purpose: "wellbeing_records", version, granted}`; aceitar de novo a mesma versão não duplica)
 - `GET /legal-documents/current` (versões atuais de termos e privacidade; público)
-- `DELETE /me` (exclusão com confirmação reforçada: senha atual)
+- `DELETE /me` (`{password}`; senha errada → 422 `invalid_password`; desativa na hora, encerra as sessões e devolve `{purgeDate}`, o dia até quando tudo estará apagado)
+- `POST /account-deletion` (`{email, password}`; público, usado pela página `/excluir-conta`; mesma resposta 401 para senha errada, conta inexistente ou já excluída; limite de tentativas igual ao do login)
 
 ## Check-ins
 - `POST /checkins` (aceita id gerado no celular; exige consentimento `wellbeing_records`, senão 403 `consent_required`; envio com `clientUpdatedAt` mais antigo que o salvo não sobrescreve)
@@ -103,7 +104,7 @@ Rotas exatas a alinhar com o contrato oficial da Central antes de implementar.
 - `POST /internal/automation/events` (somente serviço para serviço, com HMAC; nunca exposto ao app)
 
 ## Página pública
-- `https://mentefoco.sysordemsaude.com.br/excluir-conta` — instrução e formulário de pedido de exclusão (exigência do Google Play).
+- `https://mentefoco.sysordemsaude.com.br/excluir-conta` — instrução e formulário de exclusão com e-mail e senha (exigência do Google Play; a mesma tela MEF-CFG-02 do app).
 
 ## Regras gerais
 - JWT de acesso curto + refresh token com rotação e detecção de reuso.

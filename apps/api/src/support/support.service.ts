@@ -100,7 +100,7 @@ export class SupportService implements OnModuleInit, OnModuleDestroy {
     this.processando = true;
     try {
       const pendentes = await this.prisma.supportTicket.findMany({
-        where: { status: "PENDING", nextAttemptAt: { lte: agora } },
+        where: { status: "PENDING", nextAttemptAt: { lte: agora }, user: { deletionRequestedAt: null } },
         include: { user: true },
         take: 20,
         orderBy: { nextAttemptAt: "asc" },

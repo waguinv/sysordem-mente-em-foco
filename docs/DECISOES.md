@@ -39,6 +39,8 @@ Registro curto das decisões. Mudar uma decisão = nova linha explicando o porqu
 | 2026-12-22 | Projetos e tarefas não exigem o consentimento de bem-estar, e os nomes ficam sem criptografia própria no banco (só observações e obstáculos são cifrados). | São organização pessoal, não registro de saúde; segue o modelo de dados. A rever na revisão jurídica. |
 | 2026-12-22 | Registrar o que travou exige o consentimento de bem-estar na **versão 2** do texto. Quem aceitou a versão 1 continua fazendo check-in e só vê o pedido novo ao usar a retomada. | Motivos como cansaço e frustração podem ser dado sensível, e o texto anterior não os citava. |
 | 2026-12-22 | A retomada marcada aparece na tela Hoje, sem notificação. | O lembrete pelo servidor é do MVP 2 (Premium). |
+| 2026-12-22 | Conta excluída é apagada de vez **7 dias** depois do pedido; não há botão para desfazer. | Cabe no limite de 30 dias já com a rotação dos backups. |
+| 2026-12-22 | Toda chamada com login confere no banco se a conta segue ativa. | O token de acesso vale até 15 minutos; sem isso, a conta excluída continuaria aberta nesse tempo. |
 
 ## Pendentes
 | Decisão | Até quando | Quem |

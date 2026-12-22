@@ -1,4 +1,4 @@
-import type { CadastroEntrada, LoginEntrada, TokensResposta, UsuarioResposta } from "@mef/shared";
+import type { CadastroEntrada, ExclusaoResposta, LoginEntrada, TokensResposta, UsuarioResposta } from "@mef/shared";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import { chamarApi, ErroApi } from "./api";
@@ -11,6 +11,8 @@ interface EstadoAuth {
   entrar: (dados: LoginEntrada) => Promise<void>;
   cadastrar: (dados: CadastroEntrada) => Promise<void>;
   sair: () => Promise<void>;
+  /** Exclui a conta (confere a senha no servidor) e limpa o que é dela neste aparelho. */
+  excluirConta: (senha: string) => Promise<ExclusaoResposta>;
   /** Chamada autenticada; renova a sessão uma vez se o token de acesso expirou. */
   chamar: <T>(caminho: string, opcoes?: { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown }) => Promise<T>;
 }
@@ -114,7 +116,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [renovar],
   );
 
-  const valor = useMemo(() => ({ carregando, usuario, entrar, cadastrar, sair, chamar }), [carregando, usuario, entrar, cadastrar, sair, chamar]);
+  const excluirConta = useCallback(
+    async (senha: string) => {
+      const r = await chamar<ExclusaoResposta>("/me", { method: "DELETE", body: { password: senha } });
+      // a conta já foi excluída: falha ao limpar o aparelho não pode parecer que a exclusão falhou
+      await apagarRefreshToken().catch(() => undefined);
+      await limparFila().catch(() => undefined);
+      acesso.current = null;
+      setUsuario(null);
+      return r;
+    },
+    [chamar],
+  );
+
+  const valor = useMemo(
+    () => ({ carregando, usuario, entrar, cadastrar, sair, excluirConta, chamar }),
+    [carregando, usuario, entrar, cadastrar, sair, excluirConta, chamar],
+  );
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;
 }
 

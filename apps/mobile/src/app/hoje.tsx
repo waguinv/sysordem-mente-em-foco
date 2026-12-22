@@ -78,7 +78,7 @@ export default function Hoje() {
       <Botao titulo="Projetos" variante="secundaria" onPress={() => router.push("/projetos")} />
       <Botao titulo="Painel de 7 dias" variante="secundaria" onPress={() => router.push("/painel")} />
       <Botao titulo="Histórico" variante="secundaria" onPress={() => router.push("/historico")} />
-      <Botao titulo="Meus consentimentos" variante="texto" onPress={() => router.push("/consentimentos")} />
+      <Botao titulo="Configurações" variante="secundaria" onPress={() => router.push("/configuracoes")} />
       <Paragrafo suave>Teve algum problema com o app? Fale com o suporte.</Paragrafo>
       <Botao titulo="Preciso de ajuda com o app" variante="secundaria" onPress={() => router.push("/suporte")} />
       <Botao titulo="Meus chamados" variante="secundaria" onPress={() => router.push("/suporte/chamados")} />

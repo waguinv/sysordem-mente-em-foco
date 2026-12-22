@@ -19,6 +19,8 @@ import { DashboardController } from "./dashboard/dashboard.controller.js";
 import { DashboardService } from "./dashboard/dashboard.service.js";
 import { HealthController } from "./health/health.controller.js";
 import { MeController } from "./me/me.controller.js";
+import { AccountDeletionController } from "./privacy/account-deletion.controller.js";
+import { AccountDeletionService } from "./privacy/account-deletion.service.js";
 import { PrismaService } from "./prisma/prisma.service.js";
 import { ObstaclesService } from "./projects/obstacles.service.js";
 import { ObstaclesController, ProjectsController, TasksController } from "./projects/projects.controller.js";
@@ -48,7 +50,7 @@ export function criarAppModule(env: Env) {
         },
       ]),
     ],
-    controllers: [HealthController, AuthController, MeController, SupportController, ConsentController, CheckinController, SyncController, ProjectsController, TasksController, ObstaclesController, DashboardController],
+    controllers: [HealthController, AuthController, MeController, SupportController, ConsentController, CheckinController, SyncController, ProjectsController, TasksController, ObstaclesController, DashboardController, AccountDeletionController],
     providers: [
       { provide: ENV, useValue: env },
       PrismaService,
@@ -61,6 +63,7 @@ export function criarAppModule(env: Env) {
       ProjectsService,
       ObstaclesService,
       DashboardService,
+      AccountDeletionService,
       { provide: EmailSender, useClass: EmailSenderDesligado },
       { provide: APP_GUARD, useClass: ThrottlerGuard },
       { provide: APP_FILTER, useClass: ErrorFilter },

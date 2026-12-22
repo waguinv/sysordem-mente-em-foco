@@ -41,13 +41,17 @@ Definir antes do lançamento o encarregado e um canal de contato publicado no ap
 | Check-ins, projetos, tarefas, obstáculos | Enquanto a conta existir |
 | Insights da IA | 90 dias, depois apagados automaticamente |
 | Relatórios exportados (arquivo gerado) | 7 dias, depois apagados |
-| Conta excluída | Desativada na hora; apagada de verdade em até 30 dias |
+| Conta excluída | Desativada na hora; apagada de vez 7 dias depois do pedido |
 | Backups | Rotação de 30 dias (dados excluídos somem dos backups nesse prazo) |
 | Logs técnicos | 30 dias, sem conteúdo pessoal |
 | Eventos de auditoria | 12 meses, sem conteúdo íntimo |
 | Tokens de push de aparelhos inativos | Removidos após 90 dias sem uso |
 
-Um job diário aplica os prazos e registra quantos itens apagou (sem conteúdo).
+Uma rotina na API passa de hora em hora, apaga as contas com pedido de exclusão vencido e registra só a quantidade. Os outros prazos da tabela ainda não têm rotina.
+
+**Backups:** o prazo de 30 dias só vale se a cópia diária estiver agendada no servidor (é ela que descarta as antigas, com mais de 14 dias) e se as cópias guardadas fora do servidor também forem descartadas. Depois de restaurar uma cópia, é preciso excluir de novo as contas cujo pedido foi feito depois dela.
+
+**Chamados já enviados** ficam na Central SysOrdem; apagar lá depende de contrato com a Central (pendente). Chamado ainda não enviado não sai depois do pedido de exclusão.
 
 ## Exigências das lojas de aplicativos
 Conferir as regras atuais da Apple e do Google antes de publicar. Itens já conhecidos:

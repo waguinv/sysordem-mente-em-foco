@@ -92,9 +92,9 @@ export class AuthService {
 
   /** Troca o refresh token por um novo (rotação). Reuso de token já trocado revoga a família inteira. */
   async renovar(refreshToken: string): Promise<TokensResposta> {
-    const sessao = await this.prisma.session.findUnique({ where: { refreshTokenHash: hashToken(refreshToken) } });
+    const sessao = await this.prisma.session.findUnique({ where: { refreshTokenHash: hashToken(refreshToken) }, include: { user: true } });
     const expirada = erroApi(HttpStatus.UNAUTHORIZED, "session_expired", "Sua sessão expirou. Entre de novo.");
-    if (!sessao) throw expirada;
+    if (!sessao || sessao.user.deletionRequestedAt) throw expirada;
 
     if (sessao.revokedAt) {
       await this.prisma.session.updateMany({ where: { familyId: sessao.familyId, revokedAt: null }, data: { revokedAt: new Date() } });

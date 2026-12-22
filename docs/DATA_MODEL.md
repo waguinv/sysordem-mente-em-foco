@@ -13,7 +13,7 @@ Ids gerados no celular (UUID) são aceitos nas entidades criadas offline (check-
 - age_confirmed_at (confirmação de 18+ no cadastro; não guardamos data de nascimento)
 - ai_enabled boolean default false
 - created_at, updated_at
-- deletion_requested_at nullable (conta desativada na hora; apagada de verdade em até 30 dias)
+- deletion_requested_at nullable (conta desativada na hora; apagada de vez 7 dias depois, por rotina de hora em hora)
 
 ## Session (refresh tokens)
 - id UUID
@@ -185,7 +185,8 @@ Apagado junto com a conta.
 - resource_id
 - timestamp
 - metadata redacted (nunca texto do usuário)
-- retido por 12 meses
+- retido por 12 meses (rotina ainda não criada)
+- quando a conta é apagada, `user_id` e `resource_id` dos eventos dela ficam vazios
 
 ## Criptografia
 - Campos de texto livre (`notes_encrypted`, `description_encrypted`) são criptografados na aplicação antes de ir ao banco.

@@ -33,8 +33,11 @@
 
 - Retomada (MEF-RET-01): o que travou → passo pequeno → quando voltar; aviso na tela Hoje; histórico do que travou na tarefa, com exclusão; descrição criptografada; consentimento versão 2.
 - Painel de 7 dias (MEF-PAI-01): foco e disposição por dia, médias, contagens, tarefas concluídas, retomadas e o que travou.
+- Configurações (MEF-CFG-01) e exclusão de conta (MEF-CFG-02), no app e na página pública `/excluir-conta`: senha + confirmação, desativação na hora em todos os aparelhos, dados apagados de vez 7 dias depois.
 
 ## Verificado
+- No ar em 2026-12-22, conferido pelo `/versao.json`: painel de 7 dias (`fc8e218`).
+- Exclusão de conta (2026-12-22): 26 testes no pacote compartilhado, 15 unitários e 62 de integração na API (6 novos, que conferem toda tabela com `user_id`), 37 no app (3 novos). Quebradas de propósito: conta ativa em cada chamada, prazo e alcance da rotina, e envio de chamado depois do pedido; 3 testes falharam; restauradas. Sem migração. No navegador em tamanho de celular, com dados locais: senha errada, exclusão, login recusado e página pública aberta; com o prazo adiantado no banco local, a rotina apagou a conta de vez.
 - No ar em 2026-12-22, conferido pelo `/versao.json`: projetos e tarefas (`d8f2384`) e retomada (`d5b1ee9`).
 - Painel (2026-12-22): 26 testes no pacote compartilhado, 56 de integração na API (4 novos), 34 no app (3 novos). Quebradas de propósito: o isolamento entre pessoas e o dia no fuso da pessoa; 2 testes falharam; restauradas. Sem migração. Aberto no navegador em tamanho de celular, com dados locais.
 - Retomada (2026-12-22): 24 testes no pacote compartilhado, 15 unitários e 52 de integração na API (6 novos), 31 no app (3 novos). Quebradas de propósito: versão do consentimento, isolamento, reenvio antigo, criptografia e fechamento do obstáculo; 5 testes falharam; restauradas, tudo passou. Migração aplicada do zero e sobre o banco local, sem diferença para o modelo.
@@ -59,6 +62,9 @@
 - Os documentos foram revisados entre si para não se contradizerem (README, prompt mestre, arquitetura, roadmap, PRD, mapa de telas, dados, API, IA, n8n).
 
 ## NÃO verificado
+- Exclusão de conta não testada em celular de verdade nem com conta em produção. Quem esqueceu a senha ainda não consegue excluir sozinho: depende do provedor de e-mail.
+- Agendamento da cópia diária no servidor não conferido; sem ele, cópias antigas não são descartadas e o prazo de 30 dias da exclusão não vale.
+- Rotina para apagar a auditoria após 12 meses ainda não existe.
 - Texto da versão 2 do consentimento é RASCUNHO (revisão jurídica pendente). Retomada não testada em celular de verdade nem com conta em produção; não há notificação no horário.
 - Projetos e tarefas exigem internet (só o check-in do dia funciona sem conexão) e não foram testados num celular de verdade nem com conta em produção.
 - O Prisma não tem migração de descida: o ciclo conferido é apagar o banco de testes e aplicar tudo de novo (feito a cada execução do CI).
@@ -79,7 +85,7 @@
 - O contrato `sysordem.product.admin/v1` foi lido só pelo resumo da Central; as rotas exatas precisam ser conferidas no contrato oficial antes de implementar. O contrato de suporte (`CENTRAL_CONTRACT.md` do sysordem-mobile) também não foi lido na íntegra.
 
 ## Próximo passo
-Fase 1: exclusão de conta pelo app e página web de exclusão (MEF-CFG-01 e MEF-CFG-02); depois lembrete diário no celular. Pendências paralelas: provedor de e-mail, sessão na web ao recarregar, integração com a Central.
+Fase 1: lembrete diário no celular (em MEF-CFG-01). Pendências paralelas: provedor de e-mail, sessão na web ao recarregar, integração com a Central.
 
 ## Pendências do dono
 Ver `DECISOES.md`, seção "Pendentes".

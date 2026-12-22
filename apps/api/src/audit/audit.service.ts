@@ -20,6 +20,9 @@ export type AcaoAuditoria =
   | "project_deleted"
   | "task_deleted"
   | "obstacle_deleted"
+  | "account_deletion_requested"
+  | "account_deletion_denied"
+  | "accounts_purged"
   | "support_prompt_shown";
 
 @Injectable()
