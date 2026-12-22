@@ -66,7 +66,7 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: bash infra/android/abrir_app.sh apk
+          script: bash infra/ensaio-android/abrir_app.sh apk
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: tela-android, path: evidencia/, retention-days: 7 }
@@ -127,7 +127,7 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          script: python3 infra/android/fluxo_sem_internet.py apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+          script: python3 infra/ensaio-android/fluxo_sem_internet.py apps/mobile/android/app/build/outputs/apk/release/app-release.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: fluxo-android, path: evidencia/, retention-days: 7 }
