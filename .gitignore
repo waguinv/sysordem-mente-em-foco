@@ -17,3 +17,6 @@ ios/
 
 # instaladores de teste baixados do GitHub
 instaladores/
+
+# Gravações dos testes no navegador
+testes-navegador/resultado/

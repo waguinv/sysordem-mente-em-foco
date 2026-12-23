@@ -7,6 +7,10 @@
     "build:shared": "pnpm --filter @mef/shared build",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test",
+    "test:navegador": "playwright test --config testes-navegador/playwright.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
   }
 }

@@ -60,3 +60,15 @@ jobs:
           sudo infra/deploy/instalar_nginx.sh
           sleep 3  # o reload do nginx troca os processos aos poucos
           bash infra/deploy/teste_fumaca.sh
+      - name: HTTPS de ensaio (certificado descartável)
+        run: sudo CI=true bash infra/deploy/testes/https_de_ensaio.sh
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "26", cache: pnpm }
+      - run: pnpm install --frozen-lockfile --filter mente-em-foco
+      - name: Fluxo principal no navegador (cadastro, check-in, projeto, sair, excluir)
+        run: pnpm test:navegador
+      - name: Guarda a gravação da falha
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: falha-navegador, path: testes-navegador/resultado, retention-days: 3, if-no-files-found: ignore }
