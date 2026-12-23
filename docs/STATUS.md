@@ -91,14 +91,14 @@
 - Integração com a Central no ar: `SUPPORT_CENTRAL_URL` e `SUPPORT_CENTRAL_SECRET` ainda vazios no servidor; chamados ficam na fila até configurar.
 - Cópia do `.env.producao` e dos backups fora do servidor: a fazer pelo dono.
 - Aviso de versão só na versão web; nos apps das lojas, atualização pela loja (fase futura).
-- Na versão web a sessão não sobrevive a recarregar a página (o token de renovação fica só na memória).
+- Sessão web por cookie não testada no site com conta de verdade (não criei conta em produção). Alguns navegadores, ao "continuar de onde parou", mantêm o cookie mesmo depois de fechados.
 - O texto do protocolo de risco e os contatos de ajuda **não foram validados** por profissional de saúde.
 - Prazos de retenção e pontos de LGPD **não foram validados** juridicamente.
 - Regras atuais das lojas Apple/Google não foram conferidas nas fontes oficiais (inclusive sobre cobrança de assinatura). Pesquisa de 2026-12-19 em notícias e páginas de ajuda indica que, no Brasil, Apple e Google já permitem pagamento fora da loja para apps que não são jogos, mas as taxas divergem entre fontes e não foram confirmadas nas tabelas oficiais.
 - O contrato `sysordem.product.admin/v1` foi lido só pelo resumo da Central; as rotas exatas precisam ser conferidas no contrato oficial antes de implementar. O contrato de suporte (`CENTRAL_CONTRACT.md` do sysordem-mobile) também não foi lido na íntegra.
 
 ## Próximo passo
-Fase 1: o dono segue o roteiro de `TESTE_NO_ANDROID.md` no celular; em paralelo, o dono liga a Brevo no servidor (`IMPLANTACAO.md`). Pendências paralelas: sessão na web ao recarregar, integração com a Central.
+Fase 1: o dono segue o roteiro de `TESTE_NO_ANDROID.md` no celular; em paralelo, o dono liga a Brevo no servidor (`IMPLANTACAO.md`). Pendências paralelas: apagar a auditoria após 12 meses, integração com a Central.
 
 ## Pendências do dono
 Ver `DECISOES.md`, seção "Pendentes".

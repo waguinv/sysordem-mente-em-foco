@@ -3,14 +3,15 @@ import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 
 /**
- * Guarda o refresh token no armazenamento seguro do aparelho (Keychain/Keystore).
- * Nunca em AsyncStorage. No navegador (só para conferência em desenvolvimento) fica apenas na memória.
+ * No celular, o refresh token fica no armazenamento seguro do aparelho (Keychain/Keystore), nunca em AsyncStorage.
+ * Na versão web ele não passa por aqui: vai num cookie que só o servidor lê (ver sessao-web.ts na API).
  */
 const CHAVE = "mef.refresh_token";
-let memoria: string | null = null;
+
+export const naWeb = (): boolean => Platform.OS === "web";
 
 export async function lerRefreshToken(): Promise<string | null> {
-  if (Platform.OS === "web") return memoria;
+  if (naWeb()) return null;
   try {
     return await SecureStore.getItemAsync(CHAVE);
   } catch {
@@ -19,16 +20,12 @@ export async function lerRefreshToken(): Promise<string | null> {
 }
 
 export async function salvarRefreshToken(token: string): Promise<void> {
-  if (Platform.OS === "web") {
-    memoria = token;
-    return;
-  }
+  if (naWeb()) return;
   await SecureStore.setItemAsync(CHAVE, token);
 }
 
 export async function apagarRefreshToken(): Promise<void> {
-  memoria = null;
-  if (Platform.OS === "web") return;
+  if (naWeb()) return;
   try {
     await SecureStore.deleteItemAsync(CHAVE);
   } catch {
@@ -37,8 +34,32 @@ export async function apagarRefreshToken(): Promise<void> {
 }
 
 /**
+ * Web: a pessoa saiu sem internet, e só o servidor consegue apagar o cookie. Fica anotado (só um "1", sem dado
+ * nenhum) para terminar de sair antes de qualquer renovação; sem isto, recarregar a página reabriria a conta.
+ */
+const CHAVE_SAIDA = "mef.saida_pendente";
+
+export function saidaPendente(): boolean {
+  try {
+    return naWeb() && globalThis.localStorage.getItem(CHAVE_SAIDA) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function anotarSaida(pendente: boolean): void {
+  if (!naWeb()) return;
+  try {
+    if (pendente) globalThis.localStorage.setItem(CHAVE_SAIDA, "1");
+    else globalThis.localStorage.removeItem(CHAVE_SAIDA);
+  } catch {
+    // navegador sem armazenamento: vale a tentativa de sair feita na hora
+  }
+}
+
+/**
  * Quem está com a conta aberta (id, nome, e-mail e fuso), para o app abrir sem internet.
- * Só no celular, no mesmo armazenamento seguro; no navegador a sessão não sobrevive a recarregar a página.
+ * Só no celular, no mesmo armazenamento seguro; no navegador esses dados vêm do servidor a cada abertura.
  */
 const CHAVE_USUARIO = "mef.usuario";
 

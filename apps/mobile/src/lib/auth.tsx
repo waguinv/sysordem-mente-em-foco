@@ -4,7 +4,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import { chamarApi, ErroApi } from "./api";
 import { limparFila } from "./fila";
 import { desligarLembrete } from "./lembrete";
-import { apagarSessao, lerRefreshToken, lerUsuarioGuardado, salvarRefreshToken, salvarUsuarioGuardado } from "./sessao";
+import { anotarSaida, apagarSessao, lerRefreshToken, lerUsuarioGuardado, naWeb, saidaPendente, salvarRefreshToken, salvarUsuarioGuardado } from "./sessao";
 
 interface EstadoAuth {
   carregando: boolean;
@@ -33,7 +33,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const geracao = useRef(0);
   const renovacao = useRef<Promise<boolean> | null>(null);
 
+  /** de quem é a conta aberta nesta aba */
+  const idAberto = useRef<string | null>(null);
+
   const definirUsuario = useCallback(async (u: UsuarioResposta) => {
+    idAberto.current = u.id;
     setUsuario((atual) => (mesmoUsuario(atual, u) ? atual : u));
     await salvarUsuarioGuardado(u);
   }, []);
@@ -41,6 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const aplicarTokens = useCallback(
     async (t: TokensResposta) => {
       geracao.current++;
+      anotarSaida(false);
       acesso.current = t.accessToken;
       await salvarRefreshToken(t.refreshToken);
       await definirUsuario(await chamarApi<UsuarioResposta>("/me", { token: t.accessToken }));
@@ -51,23 +56,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   /** false: não há sessão válida. Sem internet ou servidor fora: lança o erro e a conta continua aberta. */
   const renovar = useCallback(async (): Promise<boolean> => {
     const minha = geracao.current;
+    const web = naWeb();
     const refresh = await lerRefreshToken();
-    if (!refresh) return false;
+    if (!refresh && !web) return false;
+    // na web, o token vai no cookie
+    const corpo = web ? {} : { refreshToken: refresh };
+    if (saidaPendente()) {
+      await chamarApi("/auth/logout", { method: "POST", body: corpo });
+      anotarSaida(false);
+      return false;
+    }
     let t: TokensResposta;
     try {
-      t = await chamarApi<TokensResposta>("/auth/refresh", { method: "POST", body: { refreshToken: refresh } });
+      t = await chamarApi<TokensResposta>("/auth/refresh", { method: "POST", body: corpo });
     } catch (e) {
       if (!(e instanceof ErroApi && e.status === 401)) throw e;
       if (minha === geracao.current) {
         await apagarSessao();
         acesso.current = null;
+        idAberto.current = null;
         setUsuario(null);
       }
       return false;
     }
     if (minha !== geracao.current) {
-      await chamarApi("/auth/logout", { method: "POST", body: { refreshToken: t.refreshToken } }).catch(() => undefined);
+      await chamarApi("/auth/logout", { method: "POST", body: web ? {} : { refreshToken: t.refreshToken } }).catch(() => undefined);
       return false;
+    }
+    if (web) {
+      // o cookie é do navegador inteiro: outra aba pode ter entrado com outra conta
+      const u = await chamarApi<UsuarioResposta>("/me", { token: t.accessToken });
+      if (minha !== geracao.current) return false;
+      if (idAberto.current && idAberto.current !== u.id) {
+        acesso.current = null;
+        idAberto.current = null;
+        setUsuario(null);
+        throw new ErroApi("Outra conta foi aberta neste navegador. Entre de novo.", 409, "account_changed");
+      }
+      acesso.current = t.accessToken;
+      await definirUsuario(u);
+      return true;
     }
     acesso.current = t.accessToken;
     await salvarRefreshToken(t.refreshToken);
@@ -90,7 +118,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let ativo = true;
     async function abrir() {
       const [refresh, guardado] = await Promise.all([lerRefreshToken(), lerUsuarioGuardado()]);
-      if (!ativo || !refresh) return;
+      if (!ativo || (!refresh && !naWeb())) return;
       if (guardado) setUsuario(guardado);
       else await renovarUmaVez();
     }
@@ -105,24 +133,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [renovarUmaVez]);
 
   const entrar = useCallback(
-    async (dados: LoginEntrada) => aplicarTokens(await chamarApi<TokensResposta>("/auth/login", { method: "POST", body: dados })),
+    async (dados: LoginEntrada) => {
+      await renovacao.current?.catch(() => undefined); // na web, a resposta atrasada trocaria o cookie novo
+      await aplicarTokens(await chamarApi<TokensResposta>("/auth/login", { method: "POST", body: dados }));
+    },
     [aplicarTokens],
   );
 
   const cadastrar = useCallback(
-    async (dados: CadastroEntrada) => aplicarTokens(await chamarApi<TokensResposta>("/auth/register", { method: "POST", body: dados })),
+    async (dados: CadastroEntrada) => {
+      await renovacao.current?.catch(() => undefined);
+      await aplicarTokens(await chamarApi<TokensResposta>("/auth/register", { method: "POST", body: dados }));
+    },
     [aplicarTokens],
   );
 
   const sair = useCallback(async () => {
     geracao.current++;
     const refresh = await lerRefreshToken();
-    if (refresh) await chamarApi("/auth/logout", { method: "POST", body: { refreshToken: refresh } }).catch(() => undefined);
+    if (naWeb()) {
+      anotarSaida(true);
+      await chamarApi("/auth/logout", { method: "POST", body: {} }).then(
+        () => anotarSaida(false),
+        () => undefined, // fica anotado para terminar de sair quando a internet voltar
+      );
+    } else if (refresh) {
+      await chamarApi("/auth/logout", { method: "POST", body: { refreshToken: refresh } }).catch(() => undefined);
+    }
     await apagarSessao();
     // o que ficou na fila é desta pessoa: não pode ser enviado na conta de quem entrar depois
     await limparFila().catch(() => undefined);
     await desligarLembrete().catch(() => undefined);
     acesso.current = null;
+    idAberto.current = null;
     setUsuario(null);
   }, []);
 
@@ -150,6 +193,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await limparFila().catch(() => undefined);
       await desligarLembrete().catch(() => undefined);
       acesso.current = null;
+      idAberto.current = null;
       setUsuario(null);
       return r;
     },

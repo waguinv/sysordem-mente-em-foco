@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-22 — Conta aberta ao recarregar o site
+- No site, recarregar a página não encerra mais a conta. Ao fechar o navegador, é preciso entrar de novo.
+- Sair sem internet vale mesmo depois de recarregar a página.
+- Se outra aba entrar com outra conta, a primeira pede para entrar de novo em vez de gravar na conta errada.
+
 ## 2026-12-22 — Recuperar a senha por e-mail
 - Nova tela "Criar nova senha" (MEF-AUT-04), aberta pelo link do e-mail. O link vale 30 minutos e uma vez só; trocar a senha encerra as sessões abertas.
 - Enquanto o servidor não tiver e-mail configurado, o app avisa que a recuperação ainda não está disponível, em vez de prometer uma mensagem.

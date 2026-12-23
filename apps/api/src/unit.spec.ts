@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { conferirSenha, gerarHashSenha, HASH_FALSO } from "./auth/password.js";
+import { SessaoWeb } from "./auth/sessao-web.js";
 import { hashToken, novoTokenOpaco } from "./auth/token.js";
 import { Cifra } from "./checkin/cifra.js";
 import { criarEmailSender, mensagemRedefinicao } from "./auth/email.sender.js";
@@ -152,5 +153,17 @@ describe("configuração do e-mail", () => {
 
   it("em produção, o link do e-mail precisa ser https", () => {
     expect(() => carregarEnv({ ...base, NODE_ENV: "production", APP_PUBLIC_URL: "http://exemplo.com" })).toThrow(/https/);
+  });
+});
+
+describe("cookie da sessão web em produção", () => {
+  it("só vai por HTTPS e não pode ser gravado por um subdomínio vizinho", () => {
+    const web = new SessaoWeb({ ...carregarEnv({ DATABASE_URL: "postgresql://x", JWT_ACCESS_SECRET: "x".repeat(32), NOTES_ENCRYPTION_KEY: "1f".repeat(32) }), NODE_ENV: "production" });
+    const gravados: unknown[][] = [];
+    const req = { headers: { "x-mef-cliente": "web" } } as never;
+    const res = { setHeader: () => undefined, cookie: (...a: unknown[]) => gravados.push(a) } as never;
+    web.entregar(req, res, { accessToken: "a", refreshToken: "r", expiresIn: 1 });
+    // o prefixo "__Host-" exige secure, path "/" e nenhum domain; sem maxAge, termina ao fechar o navegador
+    expect(gravados).toEqual([["__Host-mef_sessao", "r", { httpOnly: true, secure: true, sameSite: "strict", path: "/" }]]);
   });
 });

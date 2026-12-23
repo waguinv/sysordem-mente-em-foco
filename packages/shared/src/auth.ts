@@ -32,6 +32,13 @@ export type LoginEntrada = z.infer<typeof loginSchema>;
 export const refreshSchema = z.object({ refreshToken: z.string().min(20).max(512) });
 export type RefreshEntrada = z.infer<typeof refreshSchema>;
 
+/**
+ * Cabeçalho que a versão web manda em toda chamada. Com ele, o token de renovação vai num cookie que o código da
+ * página não consegue ler, e nunca no corpo da resposta. Outro site não consegue mandar este cabeçalho.
+ */
+export const CABECALHO_CLIENTE = "x-mef-cliente";
+export const CLIENTE_WEB = "web";
+
 export const esqueciSenhaSchema = z.object({ email });
 export type EsqueciSenhaEntrada = z.infer<typeof esqueciSenhaSchema>;
 
@@ -41,6 +48,7 @@ export type RedefinirSenhaEntrada = z.infer<typeof redefinirSenhaSchema>;
 /** Resposta de login/cadastro/refresh. */
 export interface TokensResposta {
   accessToken: string;
+  /** vazio na versão web (vai no cookie) */
   refreshToken: string;
   /** segundos até o token de acesso expirar */
   expiresIn: number;

@@ -13,6 +13,7 @@ import { CheckinService } from "./checkin/checkin.service.js";
 import { ConsentService } from "./checkin/consent.service.js";
 import { SyncController } from "./checkin/sync.controller.js";
 import { criarEmailSender, EmailSender } from "./auth/email.sender.js";
+import { SessaoWeb } from "./auth/sessao-web.js";
 import { ErrorFilter } from "./common/error.filter.js";
 import { ENV, type Env } from "./config/env.js";
 import { DashboardController } from "./dashboard/dashboard.controller.js";
@@ -57,6 +58,7 @@ export function criarAppModule(env: Env) {
       AuditService,
       AuthService,
       AuthGuard,
+      SessaoWeb,
       SupportService,
       ConsentService,
       CheckinService,

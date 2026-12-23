@@ -7,7 +7,7 @@ A documentação completa (OpenAPI/Swagger) será gerada a partir do código na 
 - `POST /auth/register` (exige `age_confirmed: true` e aceite de termos/privacidade)
 - `POST /auth/verify-email`
 - `POST /auth/login`
-- `POST /auth/refresh`
+- `POST /auth/refresh` (celular: token no corpo; web: cabeçalho `x-mef-cliente: web` e cookie, com `refreshToken` vazio na resposta)
 - `POST /auth/logout`
 - `POST /auth/password/forgot` (resposta sempre igual, exista ou não o e-mail; 503 `email_unavailable` para todos enquanto o servidor não tem e-mail configurado)
 - `POST /auth/password/reset` (token + nova senha; revoga todas as sessões)

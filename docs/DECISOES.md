@@ -46,6 +46,7 @@ Registro curto das decisões. Mudar uma decisão = nova linha explicando o porqu
 | 2026-12-22 | No celular, nome, e-mail, id e fuso de quem está com a conta aberta ficam no armazenamento seguro do aparelho. | Sem isso o app não abre sem internet. São apagados ao sair, excluir a conta ou perder a sessão. |
 | 2026-12-22 | E-mail por SMTP padrão, configurado só no servidor (`SMTP_*`, `EMAIL_FROM`). | Serve para qualquer provedor e permite trocar sem mudar o app. O link leva o token depois do `#`, para não aparecer nos registros de acesso. |
 | 2026-12-22 | **Brevo**, plano gratuito, para os e-mails (escolha do dono), com chave própria deste app. | Conta e domínio já prontos, os mesmos do e-commerce. E-mail só em texto: no HTML ela troca os links para contar cliques. A Brevo processa o e-mail da pessoa e o texto da mensagem, inclusive o link; por isso ele vale 30 minutos e uma vez só. |
+| 2026-12-22 | Na web, a conta continua aberta ao recarregar, por cookie que o código da página não lê, e termina ao fechar o navegador. | Os dados são íntimos e o computador pode ser compartilhado; no celular a sessão segue por 30 dias. |
 
 ## Pendentes
 | Decisão | Até quando | Quem |

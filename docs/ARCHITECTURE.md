@@ -41,13 +41,15 @@ App (Expo) ──→ API NestJS ──→ PostgreSQL
 ## Autenticação (decidido como padrão — ver `DECISOES.md`)
 Login próprio com e-mail e senha: senha com hash forte (argon2id), token de acesso curto e refresh token com rotação e revogação, guardados no celular em armazenamento seguro. Motivo: os dados ficam só no nosso servidor, sem mais um operador de dados. Login social fica para depois (se entrar, "Entrar com Apple" é obrigatório no iOS).
 
+Na versão web (cabeçalho `x-mef-cliente: web`), o refresh token vai num cookie `__Host-mef_sessao` (HttpOnly, Secure, SameSite=Strict, sem validade: termina ao fechar o navegador) e nunca no corpo da resposta. O cookie só vale junto do cabeçalho; não há CORS liberado. Repetir o token trocado há até 20 s é aceito só na web e só com a sessão ainda aberta (duas abas, recarregar no meio da renovação). O app do celular continua com o token no corpo e no armazenamento seguro.
+
 ## Offline e sincronização (decidido como padrão — ver `DECISOES.md`)
 - O app cria os registros com **id gerado no celular** (UUID) e guarda numa fila local criptografada.
 - Ao voltar a internet, envia a fila; o servidor aceita o mesmo id mais de uma vez sem duplicar (idempotência).
 - Conflito: vence a alteração mais recente por registro (`updated_at` do cliente, conferido pelo servidor); check-in é único por dia (`user_id` + `local_date`), então dois check-ins do mesmo dia viram uma edição.
 - Tokens e fila local ficam em armazenamento seguro/criptografado no aparelho, nunca em armazenamento comum sem proteção.
 - Fila (feita em 2026-12-21): só check-ins, um item por dia, guardado com o id da conta (só é enviado para a mesma pessoa). Envio ao entrar, a cada minuto com o app aberto, ao voltar para o app e quando o navegador avisa que a internet voltou. Sair da conta apaga a fila (com aviso se houver itens não enviados).
-- Na versão web a fila fica só na memória da aba (como o token): recarregar a página perde o que não foi enviado.
+- Na versão web a fila fica só na memória da aba: recarregar a página perde o que não foi enviado.
 
 ## Lembretes
 - **Lembrete diário de check-in:** agendado no próprio celular (notificação local). Funciona offline, não precisa de servidor nem de token de push, e respeita horário e dias escolhidos pelo usuário. Agenda 14 avisos de cada vez (`mobile/src/lib/lembrete.ts`), renovados ao abrir a tela Hoje; pula o dia com check-in feito. Sair ou excluir a conta apaga tudo do aparelho. Na web não existe.

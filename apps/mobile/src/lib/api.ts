@@ -1,3 +1,6 @@
+import { CABECALHO_CLIENTE, CLIENTE_WEB } from "@mef/shared";
+import { Platform } from "react-native";
+
 import { API_URL } from "./config";
 
 /** Erro da API já com mensagem em português para mostrar na tela. */
@@ -34,6 +37,7 @@ export async function chamarApi<T>(caminho: string, opcoes: Opcoes = {}): Promis
       method: opcoes.method ?? "GET",
       headers: {
         Accept: "application/json",
+        ...(Platform.OS === "web" ? { [CABECALHO_CLIENTE]: CLIENTE_WEB } : {}),
         ...(opcoes.body !== undefined ? { "Content-Type": "application/json" } : {}),
         ...(opcoes.token ? { Authorization: `Bearer ${opcoes.token}` } : {}),
       },

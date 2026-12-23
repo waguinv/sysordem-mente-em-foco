@@ -25,6 +25,8 @@ export interface AccessPayload {
 }
 
 const REDEFINICAO_VALIDADE_MIN = 30;
+/** Na web, recarregar no meio da renovação ou abrir duas abas repete o token anterior sem ser ataque. */
+const TOLERANCIA_WEB_MS = 20_000;
 
 @Injectable()
 export class AuthService {
@@ -93,11 +95,12 @@ export class AuthService {
   }
 
   /** Troca o refresh token por um novo (rotação). Reuso de token já trocado revoga a família inteira. */
-  async renovar(refreshToken: string): Promise<TokensResposta> {
+  async renovar(refreshToken: string, web = false): Promise<TokensResposta> {
     const sessao = await this.prisma.session.findUnique({ where: { refreshTokenHash: hashToken(refreshToken) }, include: { user: true } });
     const expirada = erroApi(HttpStatus.UNAUTHORIZED, "session_expired", "Sua sessão expirou. Entre de novo.");
     if (!sessao || sessao.user.deletionRequestedAt) throw expirada;
 
+    if (sessao.revokedAt && web && (await this.repetidoHaPouco(sessao.id))) return this.emitirTokens(sessao.userId, sessao.familyId);
     if (sessao.revokedAt) {
       await this.prisma.session.updateMany({ where: { familyId: sessao.familyId, revokedAt: null }, data: { revokedAt: new Date() } });
       await this.audit.registrar("refresh_reuse_detected", { userId: sessao.userId });
@@ -112,13 +115,24 @@ export class AuthService {
       where: { id: sessao.id, revokedAt: null },
       data: { revokedAt: new Date(), replacedById: nova.id },
     });
-    if (trocada.count === 0) {
+    if (trocada.count === 0 && !(web && (await this.repetidoHaPouco(sessao.id, nova.id)))) {
       await this.prisma.session.updateMany({ where: { familyId: sessao.familyId, revokedAt: null }, data: { revokedAt: new Date() } });
       await this.audit.registrar("refresh_reuse_detected", { userId: sessao.userId });
       throw expirada;
     }
     await this.audit.registrar("session_refreshed", { userId: sessao.userId });
     return tokens;
+  }
+
+  /** Trocado por outro há poucos segundos, numa sessão que continua aberta (sair ou trocar a senha fecha todas). */
+  private async repetidoHaPouco(id: string, recemCriada?: string): Promise<boolean> {
+    const s = await this.prisma.session.findUnique({ where: { id } });
+    if (!s?.revokedAt || !s.replacedById || Date.now() - s.revokedAt.getTime() > TOLERANCIA_WEB_MS) return false;
+    // a que este pedido acabou de criar não conta: ela não prova que a sessão continua aberta
+    const abertas = await this.prisma.session.count({
+      where: { familyId: s.familyId, revokedAt: null, expiresAt: { gt: new Date() }, ...(recemCriada ? { id: { not: recemCriada } } : {}) },
+    });
+    return abertas > 0;
   }
 
   async sair(refreshToken: string): Promise<void> {
