@@ -38,6 +38,7 @@
 - Instalador de teste para Android gerado pelo GitHub (`.github/workflows/android-teste.yml`), com roteiro em `TESTE_NO_ANDROID.md`.
 
 ## Verificado
+- Limpeza da auditoria (2026-12-22): 188 testes; apaga só o que passou de 12 meses e não mexe em contas nem consentimentos. Quebrado de propósito o limite do prazo, 1 teste acusou; restaurado.
 - Sessão na web por cookie (2026-12-22): 186 testes; regras quebradas de propósito na API (4) e no app (2) foram acusadas. No navegador, em 375 px e com servidor simulado: recarregar mantém a conta, o cookie não é visível ao código da página, e sair sem internet não reabre a conta depois.
 - No ar em 2026-12-22, conferido pelo `/versao.json`: e-mail só em texto, pronto para a Brevo (`055f8ee`).
 - Tela "Criar nova senha" (2026-12-22): conferida em 375 px com servidor local simulado. O código do link sai do endereço (7 de 7 aberturas); na versão `b1c934e` ele ficava à vista, sem efeito prático porque nenhum link era enviado.
