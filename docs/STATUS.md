@@ -85,7 +85,8 @@
 - Edição e exclusão pelo histórico ainda exigem internet (só o check-in do dia funciona sem conexão).
 - Histórico em calendário e painel de 30/90 dias (Premium) ainda não existem.
 - Lista de expressões do protocolo de risco e texto do consentimento continuam RASCUNHO (revisão profissional e jurídica pendentes).
-- Recuperação de senha: nenhum e-mail de verdade foi enviado ainda; falta escolher o provedor e preencher `SMTP_*` no servidor. Até lá o app avisa que não está disponível.
+- Recuperação de senha: nenhum e-mail de verdade foi enviado ainda. Provedor escolhido: Brevo; falta o dono criar a chave e preencher `SMTP_*` no servidor (`IMPLANTACAO.md`), e conferir que o link chega sem troca.
+- O aviso de privacidade (versão 1, rascunho) ainda não cita a Brevo.
 - Contrato com a Central: `tenant` do chamado usa o próprio usuário (venda direta) — alinhar com a Central.
 - Integração com a Central no ar: `SUPPORT_CENTRAL_URL` e `SUPPORT_CENTRAL_SECRET` ainda vazios no servidor; chamados ficam na fila até configurar.
 - Cópia do `.env.producao` e dos backups fora do servidor: a fazer pelo dono.
@@ -97,7 +98,7 @@
 - O contrato `sysordem.product.admin/v1` foi lido só pelo resumo da Central; as rotas exatas precisam ser conferidas no contrato oficial antes de implementar. O contrato de suporte (`CENTRAL_CONTRACT.md` do sysordem-mobile) também não foi lido na íntegra.
 
 ## Próximo passo
-Fase 1: o dono segue o roteiro de `TESTE_NO_ANDROID.md` no celular; em paralelo, o dono escolhe o provedor de e-mail e o configura no servidor (`IMPLANTACAO.md`). Pendências paralelas: sessão na web ao recarregar, integração com a Central.
+Fase 1: o dono segue o roteiro de `TESTE_NO_ANDROID.md` no celular; em paralelo, o dono liga a Brevo no servidor (`IMPLANTACAO.md`). Pendências paralelas: sessão na web ao recarregar, integração com a Central.
 
 ## Pendências do dono
 Ver `DECISOES.md`, seção "Pendentes".

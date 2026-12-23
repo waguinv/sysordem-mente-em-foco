@@ -137,6 +137,9 @@ describe("recuperação de senha por e-mail", () => {
   it("o link recebido troca a senha, vale uma vez e encerra as sessões abertas", async () => {
     const p = await pessoa("troca");
     const token = await pedirToken(p.email);
+    // só texto: numa versão HTML, o provedor trocaria o link para contar cliques
+    expect(smtp.mensagens[0]).toMatch(/content-type: text\/plain/i);
+    expect(smtp.mensagens[0]).not.toMatch(/text\/html|multipart/i);
     await redefinir(token, "nova-senha-longa").expect(204);
     await entrar(p.email, SENHA).expect(401);
     await entrar(p.email, "nova-senha-longa").expect(200);

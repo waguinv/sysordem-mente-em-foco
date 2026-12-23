@@ -52,9 +52,7 @@ export class EmailSenderSmtp extends EmailSender {
         await this.transporte.sendMail({
           from: { name: "Mente em Foco", address: this.remetente },
           to: { name: "", address: destino },
-          subject: "Criar uma nova senha",
-          text: textoRedefinicao(link, validadeMin),
-          html: htmlRedefinicao(link, validadeMin),
+          ...mensagemRedefinicao(link, validadeMin),
         });
         return;
       } catch (e) {
@@ -70,23 +68,21 @@ export class EmailSenderSmtp extends EmailSender {
   }
 }
 
-const textoRedefinicao = (link: string, min: number): string => `Olá!
+/**
+ * Só texto, sem versão HTML: no HTML a Brevo troca os links para contar cliques (e o plano gratuito não deixa
+ * desligar), então o link com o token iria parar no registro de cliques dela. Ver docs/DECISOES.md antes de mudar.
+ */
+export const mensagemRedefinicao = (link: string, min: number): { subject: string; text: string } => ({
+  subject: "Criar uma nova senha",
+  text: `Olá!
 
 Recebemos um pedido para criar uma nova senha no Mente em Foco. Abra este link em até ${min} minutos:
 
 ${link}
 
 O link só funciona uma vez. Se não foi você quem pediu, ignore esta mensagem: sua senha continua a mesma.
-`;
-
-/** O link é montado por nós (endereço do app + token base64url), sem nada digitado pela pessoa. */
-const htmlRedefinicao = (link: string, min: number): string => `<!doctype html>
-<html lang="pt-BR"><body style="margin:0;padding:24px;background:#F4F1EA;color:#1F2A2A;font-family:Arial,sans-serif;font-size:16px;line-height:1.5">
-<h1 style="font-size:22px">Criar uma nova senha</h1>
-<p>Recebemos um pedido para criar uma nova senha no Mente em Foco. O link vale por ${min} minutos e só funciona uma vez.</p>
-<p><a href="${link}" style="display:inline-block;padding:14px 24px;border-radius:12px;background:#2F6F62;color:#ffffff;text-decoration:none;font-weight:bold">Criar nova senha</a></p>
-<p>Se não foi você quem pediu, ignore esta mensagem: sua senha continua a mesma.</p>
-</body></html>`;
+`,
+});
 
 /** Sem as variáveis SMTP_*, a recuperação de senha fica indisponível (e o app diz isso). */
 export function criarEmailSender(env: Env): EmailSender {

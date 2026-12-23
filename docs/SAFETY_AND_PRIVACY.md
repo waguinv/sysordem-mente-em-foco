@@ -74,7 +74,7 @@ Conferir as regras atuais da Apple e do Google antes de publicar. Itens já conh
 - backups criptografados e testes de restauração;
 - plano de incidentes e canal de atendimento;
 - exportação, correção e exclusão;
-- contratos e avaliação de operadores/suboperadores;
+- contratos e avaliação de operadores/suboperadores (hoje: Brevo, que recebe o endereço de e-mail e a mensagem de recuperação de senha; citar no aviso de privacidade, com o país de processamento);
 - política de retenção e descarte (tabela acima).
 
 ## Situações de risco

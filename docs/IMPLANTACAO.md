@@ -82,28 +82,43 @@ sudo ./instalar_atualizacao_automatica.sh
 - Os cenários acima são ensaiados no CI (`infra/deploy/testes/ensaio_atualizacao.sh`), assim como a implantação
   completa num Linux limpo.
 
-## Ligar o e-mail de recuperação de senha
-Sem isto o app avisa que a recuperação ainda não está disponível. Todos os comandos são **no terminal do servidor**.
+## Ligar o e-mail de recuperação de senha (Brevo)
+Sem isto o app avisa que a recuperação ainda não está disponível. A conta da Brevo é a mesma do e-commerce, e o domínio `sysordemsistemas.com.br` já está autenticado nela: não é preciso mexer no DNS.
 
-1. No provedor de e-mail escolhido, cadastre o domínio do remetente e crie no DNS os registros SPF e DKIM que ele indicar. Sem eles, as mensagens caem no spam.
-2. Desligue no provedor o rastreamento de cliques: ele troca o link do e-mail por outro, que passa pelos servidores dele e guarda o código de troca de senha.
-3. Abra o arquivo de segredos:
+**No site da Brevo**
+1. Em remetentes, crie `Mente em Foco` com o endereço `mentefoco@sysordemsistemas.com.br`. Se a Brevo pedir um código enviado para esse endereço, use um remetente que você consiga ler ou o que já está verificado.
+2. Em SMTP e API, crie uma chave SMTP **só para o Mente em Foco** (assim ela pode ser cancelada sem parar o e-commerce). Copie a chave e o usuário SMTP mostrado na mesma página.
+3. Se o bloqueio por IP estiver ligado, confirme que o IP do servidor está liberado.
+
+**No terminal do servidor**
+
+4. Abra o arquivo de segredos:
 ```bash
 sudo nano /opt/mente-em-foco/infra/deploy/.env.producao
 ```
-4. Acrescente as linhas abaixo com os dados do provedor (senha entre aspas simples). Nunca envie a senha por chat, e-mail ou Git.
+5. Acrescente no fim as linhas abaixo, com o usuário e a chave entre as aspas. Nunca envie a chave por chat, e-mail ou Git. Para salvar: `Ctrl+O`, `Enter`, `Ctrl+X`.
 ```
-SMTP_HOST=
+SMTP_HOST=smtp-relay.brevo.com
 SMTP_PORT=587
-SMTP_USER=
-SMTP_PASSWORD=
-EMAIL_FROM=
+SMTP_USER=''
+SMTP_PASSWORD=''
+EMAIL_FROM=mentefoco@sysordemsistemas.com.br
 ```
-5. Aplique (faz backup antes, como toda implantação). Se faltar algum campo, a API não sobe e o registro diz qual:
+6. Aplique (faz backup antes, como toda implantação). Se faltar algum campo, a API não sobe e o registro diz qual:
 ```bash
 cd /opt/mente-em-foco/infra/deploy && sudo ./implantar.sh
 ```
-6. No app, toque em "Esqueci minha senha" com a sua conta e confira se o e-mail chega fora do spam e se o link troca a senha.
+
+**Conferir**
+
+7. No app, toque em "Esqueci minha senha" com a sua conta. O e-mail deve chegar fora do spam.
+8. O link do e-mail precisa começar com `https://mentefoco.sysordemsaude.com.br/redefinir-senha`. Se começar com outro endereço, a Brevo está trocando os links: não divulgue a recuperação de senha e avise no projeto.
+9. Se não chegar, veja o motivo (o registro mostra só códigos, nunca o e-mail da pessoa):
+```bash
+sudo /opt/mente-em-foco/infra/deploy/compose.sh logs --tail 50 api
+```
+
+Limite do plano gratuito: 300 e-mails por dia **na conta toda**, somando o e-commerce.
 
 ## Consultas úteis
 

@@ -45,12 +45,12 @@ Registro curto das decisões. Mudar uma decisão = nova linha explicando o porqu
 | 2026-12-22 | O horário do lembrete é aproximado no Android (sem pedir a permissão de alarme exato). | Alguns minutos de diferença não atrapalham, e a permissão extra pesa na análise da loja. |
 | 2026-12-22 | No celular, nome, e-mail, id e fuso de quem está com a conta aberta ficam no armazenamento seguro do aparelho. | Sem isso o app não abre sem internet. São apagados ao sair, excluir a conta ou perder a sessão. |
 | 2026-12-22 | E-mail por SMTP padrão, configurado só no servidor (`SMTP_*`, `EMAIL_FROM`). | Serve para qualquer provedor e permite trocar sem mudar o app. O link leva o token depois do `#`, para não aparecer nos registros de acesso. |
+| 2026-12-22 | **Brevo**, plano gratuito, para os e-mails (escolha do dono), com chave própria deste app. | Conta e domínio já prontos, os mesmos do e-commerce. E-mail só em texto: no HTML ela troca os links para contar cliques. A Brevo processa o e-mail da pessoa e o texto da mensagem, inclusive o link; por isso ele vale 30 minutos e uma vez só. |
 
 ## Pendentes
 | Decisão | Até quando | Quem |
 |---|---|---|
 | Atualização automática e aviso de versão ligados desde o início? (padrão SysOrdem: sim) | Fase 0 | Dono |
-| Provedor de e-mail e endereço do remetente | Antes de abrir para usuários | Dono |
 | Protocolo de risco validado por profissional de saúde mental | Antes da Fase 2 | Dono + profissional |
 | Provedor de IA de produção e país de processamento | Antes da Fase 2 | Dono |
 | Encarregado de dados (DPO) e canal de contato | Antes do lançamento | Dono |

@@ -3,6 +3,7 @@
 ## 2026-12-22 — Recuperar a senha por e-mail
 - Nova tela "Criar nova senha" (MEF-AUT-04), aberta pelo link do e-mail. O link vale 30 minutos e uma vez só; trocar a senha encerra as sessões abertas.
 - Enquanto o servidor não tiver e-mail configurado, o app avisa que a recuperação ainda não está disponível, em vez de prometer uma mensagem.
+- O e-mail vai só em texto, para o serviço de envio não trocar o link.
 - O código do link some do endereço do navegador logo que a tela abre.
 
 ## 2026-12-22 — Abrir o app sem internet

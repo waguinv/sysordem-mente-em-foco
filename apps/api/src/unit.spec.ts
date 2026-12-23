@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { conferirSenha, gerarHashSenha, HASH_FALSO } from "./auth/password.js";
 import { hashToken, novoTokenOpaco } from "./auth/token.js";
 import { Cifra } from "./checkin/cifra.js";
-import { criarEmailSender } from "./auth/email.sender.js";
+import { criarEmailSender, mensagemRedefinicao } from "./auth/email.sender.js";
 import { carregarEnv } from "./config/env.js";
 import { assinar, conferirAssinatura } from "./support/central-signature.js";
 import { classificarResposta, esperaReenvio } from "./support/support.service.js";
@@ -141,6 +141,13 @@ describe("configuração do e-mail", () => {
 
   it("pela metade, diz o que falta sem mostrar valores", () => {
     expect(() => carregarEnv({ ...base, ...smtp, SMTP_PASSWORD: "" })).toThrow(/falta preencher SMTP_PASSWORD$/);
+  });
+
+  it("a mensagem vai só em texto, com o link inteiro (no HTML, o provedor trocaria o link para contar cliques)", () => {
+    const m = mensagemRedefinicao("https://exemplo.com/redefinir-senha#token=abc", 30);
+    expect(Object.keys(m).sort((a, b) => a.localeCompare(b))).toEqual(["subject", "text"]);
+    expect(m.text).toContain("\nhttps://exemplo.com/redefinir-senha#token=abc\n");
+    expect(m.text).toContain("30 minutos");
   });
 
   it("em produção, o link do e-mail precisa ser https", () => {
