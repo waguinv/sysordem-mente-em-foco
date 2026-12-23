@@ -38,6 +38,8 @@
 - Instalador de teste para Android gerado pelo GitHub (`.github/workflows/android-teste.yml`), com roteiro em `TESTE_NO_ANDROID.md`.
 
 ## Verificado
+- Testes de ponta a ponta (2026-12-22), no ensaio do CI com as mesmas imagens, banco e nginx da produção: cadastro, recarregar, consentimento, check-in, histórico, projeto, tarefa, sair, entrar e excluir a conta; check-in sem internet enviado sozinho; duas abas recarregando juntas. Três regras quebradas de propósito: cada uma derrubou o seu fluxo.
+- No ar em 2026-12-22, conferido pelo `/versao.json`: conta aberta ao recarregar o site e limpeza da auditoria (`7fa8119`).
 - Limpeza da auditoria (2026-12-22): 188 testes; apaga só o que passou de 12 meses e não mexe em contas nem consentimentos. Quebrado de propósito o limite do prazo, 1 teste acusou; restaurado.
 - Sessão na web por cookie (2026-12-22): 186 testes; regras quebradas de propósito na API (4) e no app (2) foram acusadas. No navegador, em 375 px e com servidor simulado: recarregar mantém a conta, o cookie não é visível ao código da página, e sair sem internet não reabre a conta depois.
 - No ar em 2026-12-22, conferido pelo `/versao.json`: e-mail só em texto, pronto para a Brevo (`055f8ee`).
@@ -83,7 +85,7 @@
 - Texto da versão 2 do consentimento é RASCUNHO (revisão jurídica pendente). Retomada não testada em celular de verdade nem com conta em produção; não há notificação no horário.
 - Projetos e tarefas exigem internet (só o check-in do dia funciona sem conexão) e não foram testados num celular de verdade nem com conta em produção.
 - O Prisma não tem migração de descida: o ciclo conferido é apagar o banco de testes e aplicar tudo de novo (feito a cada execução do CI).
-- App não foi aberto num celular de verdade nem nos apps das lojas; cadastro, login e check-in **no ar** não foram testados (não criei conta em produção).
+- App não foi aberto num celular de verdade nem nos apps das lojas; cadastro, login e check-in **no ar** não foram testados (não criei conta em produção; o mesmo sistema é testado inteiro no ensaio do CI).
 - Fila no celular de verdade (Keychain/Keystore) não foi testada num aparelho; o iOS antigo recusava valores acima de ~2 KB e uma observação longa com acentos pode passar disso. Na web a fila se perde ao recarregar a página.
 - Edição e exclusão pelo histórico ainda exigem internet (só o check-in do dia funciona sem conexão).
 - Histórico em calendário e painel de 30/90 dias (Premium) ainda não existem.
@@ -94,7 +96,7 @@
 - Integração com a Central no ar: `SUPPORT_CENTRAL_URL` e `SUPPORT_CENTRAL_SECRET` ainda vazios no servidor; chamados ficam na fila até configurar.
 - Cópia do `.env.producao` e dos backups fora do servidor: a fazer pelo dono.
 - Aviso de versão só na versão web; nos apps das lojas, atualização pela loja (fase futura).
-- Sessão web por cookie não testada no site com conta de verdade (não criei conta em produção). Alguns navegadores, ao "continuar de onde parou", mantêm o cookie mesmo depois de fechados.
+- Sessão web por cookie não testada no site com conta de verdade; os testes de ponta a ponta usam só o Chrome, não o Safari nem o Firefox. Alguns navegadores, ao "continuar de onde parou", mantêm o cookie mesmo depois de fechados.
 - O texto do protocolo de risco e os contatos de ajuda **não foram validados** por profissional de saúde.
 - Prazos de retenção e pontos de LGPD **não foram validados** juridicamente.
 - Regras atuais das lojas Apple/Google não foram conferidas nas fontes oficiais (inclusive sobre cobrança de assinatura). Pesquisa de 2026-12-19 em notícias e páginas de ajuda indica que, no Brasil, Apple e Google já permitem pagamento fora da loja para apps que não são jogos, mas as taxas divergem entre fontes e não foram confirmadas nas tabelas oficiais.

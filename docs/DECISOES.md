@@ -48,6 +48,7 @@ Registro curto das decisões. Mudar uma decisão = nova linha explicando o porqu
 | 2026-12-22 | **Brevo**, plano gratuito, para os e-mails (escolha do dono), com chave própria deste app. | Conta e domínio já prontos, os mesmos do e-commerce. E-mail só em texto: no HTML ela troca os links para contar cliques. A Brevo processa o e-mail da pessoa e o texto da mensagem, inclusive o link; por isso ele vale 30 minutos e uma vez só. |
 | 2026-12-22 | Na web, a conta continua aberta ao recarregar, por cookie que o código da página não lê, e termina ao fechar o navegador. | Os dados são íntimos e o computador pode ser compartilhado; no celular a sessão segue por 30 dias. |
 | 2026-12-22 | Rotina diária apaga registros de auditoria com mais de 12 meses. Publicação autorizada pelo dono. | Cumprir o prazo proposto em `SAFETY_AND_PRIVACY.md`; o prazo ainda passa pela revisão jurídica. |
+| 2026-12-22 | Testes de ponta a ponta com Playwright, dentro do ensaio de implantação do CI, com endereço `mef.test`. | Usa as mesmas imagens, banco e nginx da produção; o teste recusa qualquer endereço que não seja de teste. |
 
 ## Pendentes
 | Decisão | Até quando | Quem |

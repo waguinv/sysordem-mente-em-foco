@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-22 — Testes de ponta a ponta
+- A cada publicação, um navegador usa o sistema completo como uma pessoa (cadastro, check-in, projeto, sair, entrar e excluir a conta) antes de a versão poder ir para o servidor.
+
 ## 2026-12-22 — Prazo dos registros de auditoria
 - Uma rotina diária apaga os registros de auditoria com mais de 12 meses. Ela não toca em contas, check-ins, projetos nem consentimentos.
 
