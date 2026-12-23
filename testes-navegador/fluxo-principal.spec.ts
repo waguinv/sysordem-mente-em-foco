@@ -125,9 +125,11 @@ test("check-in sem internet é enviado sozinho quando a conexão volta", async (
   await preencherCheckin(page);
   await expect(page.getByText(/ficou guardado neste aparelho/)).toBeVisible();
   await botao(page, "Voltar para Hoje").click();
-  await expect(page.getByText(/1 check-in guardado neste aparelho/)).toBeVisible();
+  // o app mantém telas anteriores escondidas na página: vale só a que a pessoa vê
+  const aviso = page.getByText(/1 check-in guardado neste aparelho/).filter({ visible: true });
+  await expect(aviso).toBeVisible();
   await context.setOffline(false);
-  await expect(page.getByText(/1 check-in guardado neste aparelho/)).toBeHidden({ timeout: 70_000 });
+  await expect(aviso).toBeHidden({ timeout: 70_000 });
   // recarregar apaga a memória da aba: o que aparecer agora veio do servidor
   await page.reload();
   await expect(page.getByText(/^Check-in de hoje feito: /)).toBeVisible();
