@@ -23,6 +23,7 @@ export type AcaoAuditoria =
   | "account_deletion_requested"
   | "account_deletion_denied"
   | "accounts_purged"
+  | "audit_purged"
   | "support_prompt_shown";
 
 @Injectable()

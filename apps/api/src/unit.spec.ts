@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { limiteDaAuditoria } from "./audit/audit-retention.service.js";
 import { conferirSenha, gerarHashSenha, HASH_FALSO } from "./auth/password.js";
 import { SessaoWeb } from "./auth/sessao-web.js";
 import { hashToken, novoTokenOpaco } from "./auth/token.js";
@@ -165,5 +166,12 @@ describe("cookie da sessão web em produção", () => {
     web.entregar(req, res, { accessToken: "a", refreshToken: "r", expiresIn: 1 });
     // o prefixo "__Host-" exige secure, path "/" e nenhum domain; sem maxAge, termina ao fechar o navegador
     expect(gravados).toEqual([["__Host-mef_sessao", "r", { httpOnly: true, secure: true, sameSite: "strict", path: "/" }]]);
+  });
+});
+
+describe("prazo da auditoria", () => {
+  it("são 12 meses de calendário, inclusive em ano bissexto", () => {
+    expect(limiteDaAuditoria(new Date("2027-12-22T10:00:00.000Z")).toISOString()).toBe("2026-12-22T10:00:00.000Z");
+    expect(limiteDaAuditoria(new Date("2028-02-29T10:00:00.000Z")).toISOString()).toBe("2027-03-01T10:00:00.000Z");
   });
 });

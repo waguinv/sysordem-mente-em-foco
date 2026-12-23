@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-22 — Prazo dos registros de auditoria
+- Uma rotina diária apaga os registros de auditoria com mais de 12 meses. Ela não toca em contas, check-ins, projetos nem consentimentos.
+
 ## 2026-12-22 — Conta aberta ao recarregar o site
 - No site, recarregar a página não encerra mais a conta. Ao fechar o navegador, é preciso entrar de novo.
 - Sair sem internet vale mesmo depois de recarregar a página.

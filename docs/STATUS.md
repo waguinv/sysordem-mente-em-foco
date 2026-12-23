@@ -78,7 +78,7 @@
 - O ícone do app e o do aviso ainda são o modelo padrão do Expo; falta a arte do Mente em Foco.
 - Exclusão de conta não testada em celular de verdade nem com conta em produção. Quem esqueceu a senha ainda não consegue excluir sozinho: depende do provedor de e-mail.
 - Agendamento da cópia diária no servidor: informado como ok pelo dono em 2026-12-22 (não conferido por mim). Sem ele, cópias antigas não são descartadas e o prazo de 30 dias da exclusão não vale.
-- Rotina para apagar a auditoria após 12 meses ainda não existe.
+- Limpeza da auditoria com mais de 12 meses: ainda não rodou sobre dados reais, porque o sistema começou em dezembro de 2026 (os primeiros registros vencem em dezembro de 2027). O prazo ainda depende da revisão jurídica.
 - Texto da versão 2 do consentimento é RASCUNHO (revisão jurídica pendente). Retomada não testada em celular de verdade nem com conta em produção; não há notificação no horário.
 - Projetos e tarefas exigem internet (só o check-in do dia funciona sem conexão) e não foram testados num celular de verdade nem com conta em produção.
 - O Prisma não tem migração de descida: o ciclo conferido é apagar o banco de testes e aplicar tudo de novo (feito a cada execução do CI).
@@ -100,7 +100,7 @@
 - O contrato `sysordem.product.admin/v1` foi lido só pelo resumo da Central; as rotas exatas precisam ser conferidas no contrato oficial antes de implementar. O contrato de suporte (`CENTRAL_CONTRACT.md` do sysordem-mobile) também não foi lido na íntegra.
 
 ## Próximo passo
-Fase 1: o dono segue o roteiro de `TESTE_NO_ANDROID.md` no celular; em paralelo, o dono liga a Brevo no servidor (`IMPLANTACAO.md`). Pendências paralelas: apagar a auditoria após 12 meses, integração com a Central.
+Fase 1: o dono segue o roteiro de `TESTE_NO_ANDROID.md` no celular; em paralelo, o dono liga a Brevo no servidor (`IMPLANTACAO.md`). Pendência paralela: integração com a Central.
 
 ## Pendências do dono
 Ver `DECISOES.md`, seção "Pendentes".

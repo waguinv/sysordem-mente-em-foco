@@ -185,7 +185,7 @@ Apagado junto com a conta.
 - resource_id
 - timestamp
 - metadata redacted (nunca texto do usuário)
-- retido por 12 meses (rotina ainda não criada)
+- retido por 12 meses (apagado por rotina diária; a prova de consentimento fica em `consents` e não é tocada)
 - quando a conta é apagada, `user_id` e `resource_id` dos eventos dela ficam vazios
 
 ## Criptografia

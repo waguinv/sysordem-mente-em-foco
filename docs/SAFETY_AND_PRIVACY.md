@@ -47,7 +47,7 @@ Definir antes do lançamento o encarregado e um canal de contato publicado no ap
 | Eventos de auditoria | 12 meses, sem conteúdo íntimo |
 | Tokens de push de aparelhos inativos | Removidos após 90 dias sem uso |
 
-Uma rotina na API passa de hora em hora, apaga as contas com pedido de exclusão vencido e registra só a quantidade. Os outros prazos da tabela ainda não têm rotina.
+Uma rotina na API passa de hora em hora, apaga as contas com pedido de exclusão vencido e registra só a quantidade. Outra rotina passa uma vez por dia e ao iniciar a API, apaga os eventos de auditoria com mais de 12 meses e registra só a quantidade. Os outros prazos da tabela ainda não têm rotina.
 
 **Backups:** o prazo de 30 dias só vale se a cópia diária estiver agendada no servidor (é ela que descarta as antigas, com mais de 14 dias) e se as cópias guardadas fora do servidor também forem descartadas. Depois de restaurar uma cópia, é preciso excluir de novo as contas cujo pedido foi feito depois dela.
 

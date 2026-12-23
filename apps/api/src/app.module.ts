@@ -4,6 +4,7 @@ import { JwtModule } from "@nestjs/jwt";
 import { minutes, normalizeIp, ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import type { Request } from "express";
 
+import { AuditRetentionService } from "./audit/audit-retention.service.js";
 import { AuditService } from "./audit/audit.service.js";
 import { AuthController } from "./auth/auth.controller.js";
 import { AuthGuard } from "./auth/auth.guard.js";
@@ -56,6 +57,7 @@ export function criarAppModule(env: Env) {
       { provide: ENV, useValue: env },
       PrismaService,
       AuditService,
+      AuditRetentionService,
       AuthService,
       AuthGuard,
       SessaoWeb,
