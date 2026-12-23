@@ -6,6 +6,8 @@ import { Tela } from "../components/tela";
 import { Botao, Campo, Mensagem, Paragrafo, Titulo } from "../components/ui";
 import { chamarApi, ErroApi, mensagemDeErro } from "../lib/api";
 
+const MAX_LIMPEZAS = 40;
+
 /** O link do e-mail abre no navegador, com o token depois do "#" (essa parte não vai para o servidor). */
 function tokenDoEndereco(): string {
   // no aplicativo do celular e na geração das páginas não há endereço
@@ -25,10 +27,17 @@ export default function RedefinirSenha() {
 
   useEffect(() => {
     const t = tokenDoEndereco();
-    // tira o token do endereço para não ficar no histórico do navegador
-    if (t) window.history.replaceState(window.history.state, "", window.location.pathname);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- o endereço só existe no navegador, depois de montar
     setToken((atual) => atual || t);
+    if (!t) return;
+    // Tira o token do endereço, para não ficar à vista. Pelo roteador, que guarda essa parte e a recolocaria;
+    // e repetindo até sair, porque um pedido feito enquanto a página ainda abre pode se perder.
+    let tentativas = 0;
+    const relogio = setInterval(() => {
+      if (tokenDoEndereco() === "" || ++tentativas > MAX_LIMPEZAS) clearInterval(relogio);
+      else router.setParams({ "#": undefined });
+    }, 250);
+    return () => clearInterval(relogio);
   }, []);
 
   async function enviar() {

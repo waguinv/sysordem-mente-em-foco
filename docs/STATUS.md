@@ -38,6 +38,7 @@
 - Instalador de teste para Android gerado pelo GitHub (`.github/workflows/android-teste.yml`), com roteiro em `TESTE_NO_ANDROID.md`.
 
 ## Verificado
+- Tela "Criar nova senha" (2026-12-22): conferida em 375 px com servidor local simulado. O código do link sai do endereço (7 de 7 aberturas); na versão `b1c934e` ele ficava à vista, sem efeito prático porque nenhum link era enviado.
 - Recuperação de senha por e-mail (2026-12-22): testes com servidor de e-mail simulado e banco no GitHub; três regras quebradas de propósito (uso duplo do link, links antigos, demora que revela a conta) foram acusadas. A recusa de link de conta em exclusão tem duas proteções; retirar só uma não é acusado.
 - Abrir o app sem internet (2026-12-22, `c174c67`): 54 testes do app; quatro regras quebradas de propósito foram acusadas. No Android 14 simulado, com API e banco próprios: conta criada, lembrete recebido, app fechado e aberto em modo avião com a conta aberta, check-in guardado e enviado sozinho ao banco quando a internet voltou.
 - No ar em 2026-12-22, conferido pelo `/versao.json`: lembrete diário (`b89b209`).

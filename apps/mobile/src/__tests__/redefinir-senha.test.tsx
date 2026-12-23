@@ -1,10 +1,11 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { router } from "expo-router";
 
 import RedefinirSenha from "../app/redefinir-senha";
 import { chamarApi, ErroApi } from "../lib/api";
 
 jest.mock("expo-router", () => ({
-  router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true },
+  router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), setParams: jest.fn(), canGoBack: () => true },
   usePathname: () => "/redefinir-senha",
 }));
 jest.mock("react-native-safe-area-context", () => {
@@ -18,10 +19,9 @@ jest.mock("../components/sincronizar-fila", () => {
 jest.mock("../lib/api", () => ({ ...jest.requireActual("../lib/api"), chamarApi: jest.fn() }));
 
 const TOKEN = "t".repeat(43);
-const replaceState = jest.fn();
 
 function abrirCom(hash: string) {
-  Object.assign(window, { location: { hash, pathname: "/redefinir-senha" }, history: { state: null, replaceState } });
+  Object.assign(window, { location: { hash, pathname: "/redefinir-senha" } });
 }
 async function preencher(a: string, b: string) {
   await fireEvent.changeText(await screen.findByLabelText("Nova senha"), a);
@@ -31,17 +31,30 @@ async function preencher(a: string, b: string) {
 
 beforeEach(() => {
   jest.mocked(chamarApi).mockReset().mockResolvedValue(undefined);
-  replaceState.mockReset();
+  jest.mocked(router.setParams).mockReset();
 });
 
 describe("criar nova senha (MEF-AUT-04)", () => {
-  it("lê o token do link, tira do endereço e envia a nova senha", async () => {
+  it("lê o token do link e envia a nova senha", async () => {
     abrirCom(`#token=${TOKEN}`);
     await render(<RedefinirSenha />);
     await preencher("nova-senha-longa", "nova-senha-longa");
     expect(await screen.findByText(/Senha alterada/)).toBeTruthy();
     expect(chamarApi).toHaveBeenCalledWith("/auth/password/reset", { method: "POST", body: { token: TOKEN, password: "nova-senha-longa" } });
-    expect(replaceState).toHaveBeenCalledWith(null, "", "/redefinir-senha");
+  });
+
+  it("tira o token do endereço, insistindo se o primeiro pedido se perder, e depois para", async () => {
+    abrirCom(`#token=${TOKEN}`);
+    jest.mocked(router.setParams).mockImplementation(() => {
+      if (jest.mocked(router.setParams).mock.calls.length === 2) window.location.hash = "";
+    });
+    await render(<RedefinirSenha />);
+    await waitFor(() => expect(window.location.hash).toBe(""), { timeout: 3_000 });
+    await new Promise((r) => setTimeout(r, 700));
+    expect(jest.mocked(router.setParams).mock.calls).toEqual([[{ "#": undefined }], [{ "#": undefined }]]);
+    // o formulário continua com o token lido
+    await preencher("nova-senha-longa", "nova-senha-longa");
+    expect(chamarApi).toHaveBeenCalledWith("/auth/password/reset", expect.objectContaining({ body: { token: TOKEN, password: "nova-senha-longa" } }));
   });
 
   it("senha curta ou diferente não é enviada", async () => {
