@@ -6,7 +6,8 @@ set -euo pipefail
 site="/etc/nginx/sites-available/mentefoco.sysordemsaude.com.br"
 openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=mef.test" -addext "subjectAltName=DNS:mef.test" \
   -keyout /etc/ssl/private/mef-ensaio.key -out /etc/ssl/certs/mef-ensaio.crt 2> /dev/null
-sed -i -e "s|^    listen 80;|    listen 80;\n    listen 443 ssl;\n    ssl_certificate /etc/ssl/certs/mef-ensaio.crt;\n    ssl_certificate_key /etc/ssl/private/mef-ensaio.key;|" \
+# Só em 127.0.0.1: algumas máquinas do GitHub já usam a 443 em 127.0.0.2, e o nginx não abriria a porta em todos os endereços.
+sed -i -e "s|^    listen 80;|    listen 80;\n    listen 127.0.0.1:443 ssl;\n    ssl_certificate /etc/ssl/certs/mef-ensaio.crt;\n    ssl_certificate_key /etc/ssl/private/mef-ensaio.key;|" \
   -e "s|^    server_name .*;|    server_name mentefoco.sysordemsaude.com.br mef.test;|" "$site"
 echo "127.0.0.1 mef.test" >> /etc/hosts
 nginx -t
