@@ -3,13 +3,18 @@
 # Só implanta quando o main do GitHub avançou, o avanço é "fast-forward" e o CI desse commit passou.
 # Commit com CI pendente: espera a próxima rodada. CI reprovado: não implanta e registra no log.
 # Uso manual: sudo ./atualizar_automatico.sh   (log: journalctl -u mente-em-foco-atualizar)
+#
+# Repositório privado: o token de leitura fica em MEF_CREDENCIAIS (padrão /etc/mente-em-foco/git-credenciais, uma
+# linha https://x-access-token:TOKEN@github.com, chmod 600). Sem esse arquivo, o acesso é o de repositório público.
+# Vale só a linha x-access-token e só este arquivo: o servidor é compartilhado e o root pode ter um
+# credential.helper global com o token de outros sistemas.
 set -euo pipefail
 
 # Responde "sucesso", "pendente" ou "falha" para o CI do commit. Sem resposta do GitHub: "pendente".
 situacao_ci() {
   local resposta
   resposta="$(curl -fsS --max-time 20 -H 'Accept: application/vnd.github+json' \
-    "$API/repos/$REPO/actions/runs?head_sha=$1&per_page=20")" || { echo pendente; return; }
+    ${CABECALHO:+-H "@$CABECALHO"} "$API/repos/$REPO/actions/runs?head_sha=$1&per_page=20")" || { echo pendente; return; }
   printf '%s' "$resposta" | python3 -c '
 import json, sys
 runs = json.load(sys.stdin).get("workflow_runs", [])
@@ -23,7 +28,8 @@ else:
 
 # Tudo dentro de uma função: o "git merge" troca este arquivo, e o bash já terá lido o script inteiro.
 main() {
-  local dir raiz atual novo situacao no_ar estado de
+  local dir raiz atual novo situacao no_ar estado de credenciais token
+  local -a acesso=()
   dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   raiz="$(cd "$dir/../.." && pwd)"
   API="${MEF_GITHUB_API:-https://api.github.com}"
@@ -35,8 +41,22 @@ main() {
     flock -n 9 || { echo "Outra atualização está em andamento."; return 0; }
   fi
 
+  # O token vai num arquivo temporário, nunca na linha de comando (que aparece no "ps").
+  CABECALHO=""
+  credenciais="${MEF_CREDENCIAIS:-/etc/mente-em-foco/git-credenciais}"
+  if [ -e "$credenciais" ]; then
+    token="$(sed -nE 's#^https://x-access-token:([^@]+)@github\.com.*#\1#p' "$credenciais" | head -1)"
+    [ -n "$token" ] || { echo "O arquivo $credenciais existe, mas não tem a linha x-access-token. Nada foi alterado."; return 1; }
+    CABECALHO="$(mktemp)"
+    trap 'rm -f "$CABECALHO"' EXIT
+    printf 'Authorization: Bearer %s\n' "$token" > "$CABECALHO"
+    token=""
+    # "credential.helper=" vazio descarta os helpers globais; depois, só o nosso arquivo.
+    acesso=(-c credential.helper= -c "credential.helper=store --file=$credenciais")
+  fi
+
   cd "$raiz"
-  git fetch --quiet origin main
+  git "${acesso[@]}" fetch --quiet origin main
   atual="$(git rev-parse HEAD)"
   novo="$(git rev-parse origin/main)"
 

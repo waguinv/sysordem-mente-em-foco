@@ -2,9 +2,11 @@ name: CI
 on:
   push:
   pull_request:
+# Onde roda: a variável CI_RUNNER do repositório (sysordem-local = computador do dono, com o repositório privado).
+# Sem ela, máquinas do GitHub. Antes de abrir o repositório ao público, apague a variável.
 jobs:
   verificar:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     services:
       postgres:
         image: postgres:18
@@ -33,7 +35,7 @@ jobs:
 
   ensaio-implantacao:
     # Ensaio da implantação num Linux limpo: imagens, banco, migrações, nginx, versao.json e atualização automática.
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }

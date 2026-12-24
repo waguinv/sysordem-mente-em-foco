@@ -136,3 +136,33 @@ curl -s https://mentefoco.sysordemsaude.com.br/versao.json
 
 Nunca rode `docker system prune`, `docker volume prune` nem `docker compose down -v`: o servidor é compartilhado e o
 volume `mente-em-foco-pgdata` guarda os dados.
+
+## Repositório privado: token de leitura do servidor
+Com o repositório privado, o servidor precisa de um token **só de leitura** para baixar o código e consultar o CI.
+Instale-o **antes** de mudar a visibilidade. Sem ele o sistema continua no ar, mas para de receber atualizações.
+Enquanto o arquivo não existir, a atualização automática usa o acesso de repositório público.
+
+1. No GitHub: Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token.
+   Em "Only select repositories", escolha só `sysordem-mente-em-foco`. Permissões: **Contents: Read-only** e **Actions: Read-only**.
+   Anote a data de validade: quando o token vence, as atualizações param até ele ser trocado.
+2. No terminal do servidor, crie a pasta e grave o token (cole quando pedir; ele não aparece na tela):
+
+```bash
+sudo install -d -m 700 /etc/mente-em-foco
+```
+
+```bash
+read -rsp "Token: " T && printf 'https://x-access-token:%s@github.com\n' "$T" | sudo install -m 600 /dev/stdin /etc/mente-em-foco/git-credenciais; unset T; echo
+```
+
+3. Para o `git pull` à mão também funcionar, sem usar o token de outro sistema do servidor:
+
+```bash
+sudo git -C /opt/mente-em-foco config --replace-all credential.helper "" && sudo git -C /opt/mente-em-foco config --add credential.helper "store --file=/etc/mente-em-foco/git-credenciais"
+```
+
+4. Depois de mudar a visibilidade, confira (não pode aparecer erro nem "aguardando o CI" com o CI já aprovado):
+
+```bash
+sudo systemctl start mente-em-foco-atualizar; sudo journalctl -u mente-em-foco-atualizar -n 10 --no-pager
+```

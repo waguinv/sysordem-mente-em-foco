@@ -2,7 +2,7 @@
 # Ensaio da atualização automática, sem servidor e sem GitHub: um repositório "origin" local, uma cópia que faz
 # o papel do servidor, um GitHub falso que responde a situação do CI e um implantar.sh de mentira.
 # Cenários: sem mudança, CI pendente, CI reprovado, CI aprovado, "git pull" à mão, falha ao implantar (sem nova
-# tentativa) e servidor com commit que não está no GitHub. Roda no CI (Linux). Uso: bash ensaio_atualizacao.sh
+# tentativa), servidor com commit que não está no GitHub e repositório privado (token de leitura). Roda no CI (Linux). Uso: bash ensaio_atualizacao.sh
 set -uo pipefail
 script="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/atualizar_automatico.sh"
 tmp="$(mktemp -d)"
@@ -21,6 +21,7 @@ pasta = sys.argv[1]
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         sha = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("head_sha", [""])[0]
+        with open(os.path.join(pasta, "autorizacao"), "w") as f: f.write(self.headers.get("Authorization", ""))
         caminho = os.path.join(pasta, sha)
         corpo = open(caminho).read() if sha and os.path.exists(caminho) else '{"workflow_runs": []}'
         self.send_response(200); self.end_headers(); self.wfile.write(corpo.encode())
@@ -60,7 +61,8 @@ c1="$(novo_commit primeiro)"
 git clone -q "$tmp/origin.git" "$tmp/servidor" 2> /dev/null
 
 export MEF_GITHUB_API="http://127.0.0.1:$(cat "$tmp/porta")" MEF_REPO=ensaio/mef MEF_LOCK="$tmp/lock" \
-  MEF_ESTADO="$tmp/estado/ultima-tentativa" FRONTEND_DIR="$tmp/www" IMPLANTACOES="$tmp/implantacoes"
+  MEF_ESTADO="$tmp/estado/ultima-tentativa" FRONTEND_DIR="$tmp/www" IMPLANTACOES="$tmp/implantacoes" \
+  MEF_CREDENCIAIS="$tmp/credenciais"
 : > "$IMPLANTACOES"
 rodar() { "$tmp/servidor/infra/deploy/atualizar_automatico.sh" > "$tmp/saida" 2>&1; echo $?; }
 no_ar() { python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["commit"])' "$FRONTEND_DIR/versao.json" 2> /dev/null; }
@@ -84,6 +86,20 @@ ci "$c2" falha
 # 4. CI aprovado: implanta
 c3="$(novo_commit terceiro)"; ci "$c3" sucesso
 [ "$(rodar)" = 0 ] && [ "$(no_ar)" = "$c3" ] && ok "CI aprovado: implanta" || falha "CI aprovado ($(cat "$tmp/saida"))"
+
+# 4b. repositório público (sem arquivo de credenciais): nada de token para o GitHub
+[ -z "$(cat "$tmp/ci/autorizacao")" ] && ok "sem credenciais: acesso público" || falha "enviou token sem credenciais"
+
+# 4c. repositório privado: usa só o nosso token, mesmo com o de outro sistema no arquivo, e não o deixa no log
+printf 'https://waguinv:token-de-outro-sistema@github.com\nhttps://x-access-token:token-de-ensaio@github.com\n' > "$tmp/credenciais"
+cp="$(novo_commit privado)"; ci "$cp" sucesso
+[ "$(rodar)" = 0 ] && [ "$(no_ar)" = "$cp" ] && [ "$(cat "$tmp/ci/autorizacao")" = "Bearer token-de-ensaio" ] \
+  && ! grep -q "token-de" "$tmp/saida" && ok "repositório privado: token certo" || falha "repositório privado ($(cat "$tmp/saida"))"
+
+# 4d. arquivo sem o nosso token: para e avisa, em vez de ficar "aguardando o CI" para sempre
+echo 'https://waguinv:token-de-outro-sistema@github.com' > "$tmp/credenciais"
+[ "$(rodar)" = 1 ] && grep -q "x-access-token" "$tmp/saida" && ok "credencial errada: avisa" || falha "credencial errada"
+rm "$tmp/credenciais"
 
 # 5. "git pull" à mão: código baixado, mas não implantado. Tem de implantar mesmo assim.
 c4="$(novo_commit quarto)"; ci "$c4" sucesso
